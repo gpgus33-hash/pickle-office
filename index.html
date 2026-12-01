@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="피클 비서실">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="날씨·네이버 블로그·쿠팡 체험단과 후기·축구 일정을 한눈에 보는 피클 비서실">
+<meta name="description" content="날씨·네이버 블로그·쿠팡 체험단과 후기·축구 일정·메모장을 한눈에 보는 피클 비서실">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23EAE8E4'/%3E%3Crect x='14' y='18' width='36' height='16' rx='8' fill='%2318181B'/%3E%3Crect x='18' y='30' width='10' height='20' rx='5' fill='%2318181B'/%3E%3Crect x='36' y='30' width='10' height='20' rx='5' fill='%2318181B'/%3E%3Ccircle cx='25' cy='26' r='2' fill='%23EAE8E4'/%3E%3Ccircle cx='39' cy='26' r='2' fill='%23EAE8E4'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -241,6 +241,42 @@
   .mdate em{display:block;font-style:normal;font-size:9px;color:var(--faint);letter-spacing:.11em}
   .mdate b{display:block;margin-top:3px;font-size:12px;font-weight:600;letter-spacing:-.035em}
 
+  /* ── memo ─────────────────────────────────── */
+  .memo-form{display:flex;gap:8px;margin:0}
+  .memo-input{
+    flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);
+    letter-spacing:-.012em;background:var(--card);
+    border:1px solid var(--line);border-radius:6px;padding:9px 12px;
+    -webkit-appearance:none;appearance:none;
+  }
+  .memo-input::placeholder{color:var(--faint);letter-spacing:-.005em}
+  .memo-input:focus{outline:none;border-color:var(--ink)}
+  .memo-add{
+    flex:none;font:inherit;font-size:12px;font-weight:600;letter-spacing:-.012em;
+    color:#fff;background:var(--ink);border:1px solid var(--ink);
+    border-radius:6px;padding:0 16px;cursor:pointer;transition:opacity .16s;
+  }
+  .memo-add:active{opacity:.65}
+  .memo-add:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .memo-list{margin:16px 0 0;border-top:1px solid var(--line-soft)}
+  .memo-list:empty{display:none;margin:0;border:0}
+  .memo-item{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+  .memo-item>.tick{margin-top:1px}
+  .memo-txt{
+    flex:1;min-width:0;font-size:13px;letter-spacing:-.022em;line-height:1.5;
+    color:var(--ink);overflow-wrap:anywhere;
+  }
+  .memo-item.done .memo-txt{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1px}
+  .memo-del{
+    flex:none;width:20px;height:20px;margin-top:1px;padding:0;
+    border:0;background:none;color:var(--faint);
+    font-size:12px;line-height:20px;text-align:center;cursor:pointer;
+    border-radius:50%;transition:color .16s;
+  }
+  .memo-del:active{color:var(--ink)}
+  .memo-del:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .memo-hint{margin:14px 0 0;font-size:10.5px;color:var(--faint);line-height:1.7}
+
   /* ── misc ─────────────────────────────────── */
   .note{margin:18px 0 0;font-size:11.5px;color:var(--gray);line-height:1.75;letter-spacing:-.002em}
   .note b{color:var(--ink);font-weight:600}
@@ -284,7 +320,7 @@
       <span class="live"><i></i>LIVE</span>
     </div>
     <h1>피클 비서실</h1>
-    <p class="head-sub">날씨 · 블로그 · 후기 · 축구, 오늘 챙길 네 가지</p>
+    <p class="head-sub">날씨 · 블로그 · 후기 · 축구 · 메모, 오늘 챙길 다섯 가지</p>
   </header>
 
   <!-- ───── 비서실 그림 ───── -->
@@ -300,7 +336,7 @@
   <section class="figures" aria-label="오늘의 핵심 수치">
     <div><b>11°</b><span>구리 낮 최고</span></div>
     <div><b>48<span class="unit">명</span></b><span>블로그 이웃</span></div>
-    <div><b>4,044<span class="unit">점</span></b><span>쿠팡 리뷰어</span></div>
+    <div><b>5,123<span class="unit">점</span></b><span>쿠팡 리뷰어</span></div>
   </section>
 
   <div class="cards">
@@ -435,16 +471,16 @@
         <span class="tt">
           <span class="kicker">03 · REVIEWS</span>
           <b>쿠팡 · 네이버 후기 &amp; 체험단</b>
-          <i>쿠팡 4,044점 · 네이버 1건</i>
+          <i>쿠팡 5,123점 · 밀린 후기 0건</i>
         </span>
         <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <div class="card-body" id="body-reviews">
         <div class="inner"><div class="pad">
           <div class="sum3">
-            <div><span>쿠팡 점수</span><b>4,044</b></div>
+            <div><span>쿠팡 점수</span><b>5,123</b></div>
             <div><span>쿠팡 작성가능</span><b>0</b></div>
-            <div><span>네이버 작성가능</span><b>1</b></div>
+            <div><span>네이버 작성가능</span><b>0</b></div>
           </div>
 
           <div class="sub-head">
@@ -459,45 +495,43 @@
 
           <div class="sub-head">
             <b>쿠팡 구매후기</b>
-            <span id="review-done">0/5 완료</span>
+            <span>오늘 5건 완료</span>
           </div>
           <div class="rows">
             <div class="row-item">
-              <span class="txt"><b>코코도르 고체탈취제</b><i>11-29 주문 · 도착</i></span>
-              <button class="tick" type="button" data-check="rv1" aria-pressed="false" aria-label="코코도르 고체탈취제 후기 체크"></button>
+              <span class="txt"><b>코코도르 고체탈취제</b><i>11-29 주문 · 12-01 후기 작성</i></span>
+              <span class="pill soft">완료</span>
             </div>
             <div class="row-item">
-              <span class="txt"><b>아우라 건조기시트</b><i>11-29 주문 · 도착</i></span>
-              <button class="tick" type="button" data-check="rv2" aria-pressed="false" aria-label="아우라 건조기시트 후기 체크"></button>
+              <span class="txt"><b>아우라 건조기시트</b><i>11-29 주문 · 12-01 후기 작성</i></span>
+              <span class="pill soft">완료</span>
             </div>
             <div class="row-item">
-              <span class="txt"><b>Sprize 제습제</b><i>11-29 주문 · 도착</i></span>
-              <button class="tick" type="button" data-check="rv3" aria-pressed="false" aria-label="Sprize 제습제 후기 체크"></button>
+              <span class="txt"><b>Sprize 제습제</b><i>11-29 주문 · 12-01 후기 작성</i></span>
+              <span class="pill soft">완료</span>
             </div>
             <div class="row-item">
-              <span class="txt"><b>서프라이즈 제습제</b><i>11-29 주문 · 도착</i></span>
-              <button class="tick" type="button" data-check="rv4" aria-pressed="false" aria-label="서프라이즈 제습제 후기 체크"></button>
+              <span class="txt"><b>서프라이즈 제습제</b><i>11-29 주문 · 12-01 후기 작성</i></span>
+              <span class="pill soft">완료</span>
             </div>
             <div class="row-item">
-              <span class="txt"><b>탐사 습기제거제</b><i>11-29 주문 · 도착</i></span>
-              <button class="tick" type="button" data-check="rv5" aria-pressed="false" aria-label="탐사 습기제거제 후기 체크"></button>
+              <span class="txt"><b>탐사 습기제거제</b><i>11-29 주문 · 12-01 후기 작성</i></span>
+              <span class="pill soft">완료</span>
             </div>
           </div>
-          <div class="bar"><i id="review-bar"></i></div>
-          <p class="note">사진은 직접 찍은 것만, <b>AI 티 안 나는 내돈내산 구어체</b>로 쓰면 돼요.</p>
+          <p class="note">오늘 남아 있던 5건까지 다 썼어요 · <b>누적 87건 · 리뷰어 5,123점</b> · 작성 가능 후기 <b>0건</b></p>
 
           <div class="sub-head">
             <b>네이버페이 구매후기</b>
-            <span id="naver-done">0/1 완료</span>
+            <span>오늘 1건 완료</span>
           </div>
           <div class="rows">
             <div class="row-item">
-              <span class="txt"><b>대신곤약 80kcal 프리미엄 곤약밥</b><i>한달사용리뷰 · 기한 27.01.28 (D-58)</i></span>
-              <button class="tick" type="button" data-check="np-1" aria-pressed="false" aria-label="네이버 한달사용리뷰 곤약밥 체크"></button>
+              <span class="txt"><b>대신곤약 80kcal 프리미엄 곤약밥</b><i>한달사용리뷰 · 12-01 작성 완료</i></span>
+              <span class="pill soft">완료</span>
             </div>
           </div>
-          <div class="bar"><i id="naver-bar"></i></div>
-          <p class="note">일반 구매후기는 <b>0건</b> · 새로 배송 완료되면 여기 뜰 거예요!</p>
+          <p class="note">네이버페이도 <b>작성 가능 후기 0건</b> · 밀린 후기 없이 깔끔한 상태예요. 새로 배송 완료되면 여기 뜰 거예요!</p>
         </div></div>
       </div>
     </article>
@@ -551,6 +585,28 @@
       </div>
     </article>
 
+    <!-- ───── 05. 메모장 ───── -->
+    <article class="card open" id="card-memo">
+      <button class="card-head" type="button" aria-expanded="true" aria-controls="body-memo">
+        <span class="tt">
+          <span class="kicker">05 · MEMO</span>
+          <b>오늘의 메모장</b>
+          <i id="memo-summary">비어 있어요</i>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="card-body" id="body-memo">
+        <div class="inner"><div class="pad">
+          <form class="memo-form" id="memo-form" autocomplete="off">
+            <input class="memo-input" id="memo-input" type="text" maxlength="120" enterkeyhint="done" placeholder="살 것 · 물어볼 것 · 잊지 말 것" aria-label="메모 내용">
+            <button class="memo-add" type="submit">추가</button>
+          </form>
+          <div class="memo-list" id="memo-list" aria-live="polite"></div>
+          <p class="note memo-hint">이 기기의 브라우저에 저장돼요 · 체크하면 흐리게 남고 ✕로 지울 수 있어요</p>
+        </div></div>
+      </div>
+    </article>
+
   </div>
 
   <footer class="foot">
@@ -581,10 +637,6 @@
   var checks = Array.prototype.slice.call(document.querySelectorAll("[data-check]"));
   var blogDone = document.getElementById("blog-done");
   var blogBar = document.getElementById("blog-bar");
-  var reviewDone = document.getElementById("review-done");
-  var reviewBar = document.getElementById("review-bar");
-  var naverDone = document.getElementById("naver-done");
-  var naverBar = document.getElementById("naver-bar");
   var matchDone = document.getElementById("match-done");
   var toastEl = document.getElementById("toast");
   var toastTimer = null;
@@ -601,35 +653,24 @@
   }
 
   function render() {
-    var blogCount = 0, blogTotal = 0, reviewCount = 0, reviewTotal = 0;
-    var naverCount = 0, naverTotal = 0, matchCount = 0, matchTotal = 0;
+    var blogCount = 0, blogTotal = 0, matchCount = 0, matchTotal = 0;
 
     checks.forEach(function (btn) {
-      var on = !!state[btn.getAttribute("data-check")];
+      var id = btn.getAttribute("data-check");
+      var on = !!state[id];
       btn.setAttribute("aria-pressed", on ? "true" : "false");
 
-      var id = btn.getAttribute("data-check");
       if (id.indexOf("blog") === 0) {
         blogTotal += Number(btn.getAttribute("data-count") || 0);
         if (on) blogCount += Number(btn.getAttribute("data-count") || 0);
       } else if (id.indexOf("mp-") === 0) {
         matchTotal += 1;
         if (on) matchCount += 1;
-      } else if (id.indexOf("np-") === 0) {
-        naverTotal += 1;
-        if (on) naverCount += 1;
-      } else {
-        reviewTotal += 1;
-        if (on) reviewCount += 1;
       }
     });
 
-    blogDone.innerHTML = blogCount + '<span class="of">/' + blogTotal + "</span>";
-    blogBar.style.width = (blogTotal ? (blogCount / blogTotal) * 100 : 0) + "%";
-    reviewDone.textContent = reviewCount + "/" + reviewTotal + " 완료";
-    reviewBar.style.width = (reviewTotal ? (reviewCount / reviewTotal) * 100 : 0) + "%";
-    if (naverDone) naverDone.textContent = naverCount + "/" + naverTotal + " 완료";
-    if (naverBar) naverBar.style.width = (naverTotal ? (naverCount / naverTotal) * 100 : 0) + "%";
+    if (blogDone) blogDone.innerHTML = blogCount + '<span class="of">/' + blogTotal + "</span>";
+    if (blogBar) blogBar.style.width = (blogTotal ? (blogCount / blogTotal) * 100 : 0) + "%";
     if (matchDone) matchDone.textContent = "오늘 시청 " + matchCount + "/" + matchTotal;
   }
 
@@ -677,7 +718,8 @@
     "오늘 저녁 7시 포항 ACLE 경기, 1시간 전에도 깨워드릴게요",
     "저녁 9시 소통 9명, 잊지 마세요",
     "시메 파르페 글, 어젯밤에 발행했어요",
-    "네이버 후기 1건, 기한은 1월 28일까지예요"
+    "밀린 후기 없어요. 오늘 다 끝냈어요!",
+    "메모는 이 기기 브라우저에 저장돼요"
   ];
   var lineIdx = 0;
   document.getElementById("room").addEventListener("click", function () {
@@ -696,6 +738,151 @@
     toast("체크를 모두 지웠어요");
   });
 
+  // ── 메모장 (이 기기 브라우저 localStorage) ─────────
+  var MEMO_KEY = "pickle-office:memo";
+  var SEED_KEY = "pickle-office:memo:seeds";
+
+  // 처음 한 번만 넣는 기본 메모. 한 번 들어간 id는 기록해 두고
+  // 사용자가 지운 뒤에는 (새로고침·내일 HTML 교체 뒤에도) 다시 살아나지 않는다.
+  var DEFAULT_MEMOS = [
+    { id: "seed-20261201-pohang", text: "내일 포항 아챔 16강 경우의 수" },
+    { id: "seed-20261201-lotion", text: "바디로션" },
+    { id: "seed-20261201-insure", text: "운전자보험 갱신" }
+  ];
+
+  var memos = [];
+  try { memos = JSON.parse(localStorage.getItem(MEMO_KEY) || "[]"); } catch (e) { memos = []; }
+  if (!Array.isArray(memos)) memos = [];
+  memos = memos.filter(function (m) {
+    return m && typeof m.text === "string" && m.text.trim();
+  }).map(function (m, i) {
+    return {
+      id: String(m.id || ("m" + i + Date.now())),
+      text: String(m.text).slice(0, 120),
+      done: !!m.done
+    };
+  });
+
+  var seeded = [];
+  try { seeded = JSON.parse(localStorage.getItem(SEED_KEY) || "[]"); } catch (e) { seeded = []; }
+  if (!Array.isArray(seeded)) seeded = [];
+  seeded = seeded.map(String);
+
+  var seedAdded = false;
+  DEFAULT_MEMOS.forEach(function (d) {
+    if (seeded.indexOf(d.id) >= 0) return;
+    seeded.push(d.id);
+    seedAdded = true;
+    if (!memos.some(function (m) { return m.id === d.id; })) {
+      memos.push({ id: d.id, text: d.text, done: false });
+    }
+  });
+  if (seedAdded) {
+    try { localStorage.setItem(SEED_KEY, JSON.stringify(seeded)); } catch (e) {}
+  }
+
+  var memoForm = document.getElementById("memo-form");
+  var memoInput = document.getElementById("memo-input");
+  var memoList = document.getElementById("memo-list");
+  var memoSummary = document.getElementById("memo-summary");
+
+  function saveMemos() {
+    try { localStorage.setItem(MEMO_KEY, JSON.stringify(memos)); } catch (e) {}
+  }
+
+  if (seedAdded) saveMemos();
+
+  function findMemo(id) {
+    for (var i = 0; i < memos.length; i++) { if (memos[i].id === id) return i; }
+    return -1;
+  }
+
+  function renderMemos() {
+    if (!memoList) return;
+    memoList.textContent = "";
+
+    memos.forEach(function (m) {
+      var row = document.createElement("div");
+      row.className = "memo-item" + (m.done ? " done" : "");
+      row.setAttribute("data-memo-id", m.id);
+
+      var check = document.createElement("button");
+      check.type = "button";
+      check.className = "tick";
+      check.setAttribute("data-memo-toggle", m.id);
+      check.setAttribute("aria-pressed", m.done ? "true" : "false");
+      check.setAttribute("aria-label", "메모 완료 체크");
+
+      var txt = document.createElement("span");
+      txt.className = "memo-txt";
+      txt.textContent = m.text;
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "memo-del";
+      del.setAttribute("data-memo-del", m.id);
+      del.setAttribute("aria-label", "메모 삭제");
+      del.textContent = "✕";
+
+      row.appendChild(check);
+      row.appendChild(txt);
+      row.appendChild(del);
+      memoList.appendChild(row);
+    });
+
+    if (memoSummary) {
+      var left = 0;
+      memos.forEach(function (m) { if (!m.done) left += 1; });
+      memoSummary.textContent = !memos.length
+        ? "비어 있어요"
+        : (left ? "남은 " + left + " · 완료 " + (memos.length - left) : "모두 완료 · " + memos.length);
+    }
+  }
+
+  if (memoForm) {
+    memoForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!memoInput) return;
+      var text = String(memoInput.value || "").replace(/\s+/g, " ").trim().slice(0, 120);
+      if (!text) {
+        toast("할 일을 적어 주세요");
+        memoInput.focus();
+        return;
+      }
+      memos.unshift({
+        id: "m" + Date.now() + Math.random().toString(36).slice(2, 7),
+        text: text,
+        done: false
+      });
+      memoInput.value = "";
+      saveMemos();
+      renderMemos();
+      memoInput.focus();
+      toast("메모를 추가했어요");
+    });
+  }
+
+  if (memoList) {
+    memoList.addEventListener("click", function (e) {
+      var t = e.target.closest ? e.target.closest("[data-memo-toggle], [data-memo-del]") : null;
+      if (!t) return;
+      var id = t.getAttribute("data-memo-toggle") || t.getAttribute("data-memo-del");
+      var idx = findMemo(id);
+      if (idx < 0) return;
+
+      if (t.hasAttribute("data-memo-del")) {
+        memos.splice(idx, 1);
+        toast("메모를 지웠어요");
+      } else {
+        memos[idx].done = !memos[idx].done;
+        toast(memos[idx].done ? "메모 완료!" : "다시 할 일로");
+      }
+      saveMemos();
+      renderMemos();
+    });
+  }
+
+  renderMemos();
   render();
 })();
 </script>
