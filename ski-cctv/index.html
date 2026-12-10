@@ -186,6 +186,7 @@
     .rhead{margin-top:22px;flex-wrap:wrap}
     .rname{font-size:15px}
     .rmeta{font-size:12px}
+    .x6{display:none}
     .cams{gap:6px}
     .cams button{padding:7px 12px;font-size:12px}
     .quiet{padding:26px 20px}
@@ -429,7 +430,7 @@ function select(id){
   // head
   $rhead.innerHTML =
     '<div><span class="rname">' + r.name + '</span>' +
-    '<span class="rmeta">' + r.region + (r.x6 ? ' · X6+ 시즌패스' : '') + '</span></div>' +
+    '<span class="rmeta">' + r.region + (r.x6 ? '<span class="x6"> · X6+ 시즌패스</span>' : '') + '</span></div>' +
     '<a class="rlink" href="' + r.official + '" target="_blank" rel="noopener">공식 페이지</a>';
 
   // cams
