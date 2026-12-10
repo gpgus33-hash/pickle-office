@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>스키장 실시간 CCTV</title>
-<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주, 주요 10개 스키장 슬로프 실시간 영상과 26/27 시즌 운영시간·정설시간·최근 공지.">
+<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주, 주요 10개 스키장 슬로프 실시간 영상과 오늘 운영 여부, 26/27 시즌 운영시간·정설시간·최근 공지.">
 <style>
   :root{
     --bg:#F7F5F2;
@@ -16,6 +16,12 @@
     --muted:#8A857E;
     --soft:#F1EEE9;
     --r:14px;
+
+    /* 시간대 색 — 웜 모노크롬 위에 얹는 옅은 틴트 */
+    --c-day-bg:#EAF1EB;   --c-day-ln:#4E7A5C;   --c-day-ink:#28503A;
+    --c-groom-bg:#FBF1DC; --c-groom-ln:#96692A; --c-groom-ink:#5F4318;
+    --c-night-bg:#E9EBF6; --c-night-ln:#4C578F; --c-night-ink:#2B3462;
+    --c-deep-bg:#EDE9F4;  --c-deep-ln:#59497F;  --c-deep-ink:#392F55;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -32,6 +38,9 @@
   header{padding:44px 0 0}
   h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-0.02em}
   header p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+  .preview{display:inline-block;margin:13px 0 0;font-size:11.5px;line-height:1.5;color:#6C5726;
+    background:#F7EFDD;border:1px solid #EADFC6;border-radius:8px;padding:6px 10px}
+  .preview[hidden]{display:none}
 
   /* resort selector: every resort visible, no horizontal scroll */
   .resorts{
@@ -59,7 +68,14 @@
   }
   .resorts button:hover{border-color:var(--line-2);color:var(--ink)}
   .resorts button.on{background:var(--ink);border-color:var(--ink);color:#FFF}
+  .resorts button.on .dot{box-shadow:none;background:#FFF;opacity:.35}
   .resorts button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .resorts .dot{display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 6px 1px 0;
+    vertical-align:middle;box-shadow:inset 0 0 0 1px #D8D3CC;background:transparent;transition:background .2s}
+  .resorts .dot.live{box-shadow:none;background:var(--c-day-ln)}
+  .resorts .dot.live[data-k="groom"]{background:var(--c-groom-ln)}
+  .resorts .dot.live[data-k="night"]{background:var(--c-night-ln)}
+  .resorts .dot.live[data-k="deep"]{background:var(--c-deep-ln)}
 
   /* resort head */
   .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:28px 0 12px}
@@ -95,16 +111,59 @@
   .info{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:16px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:17px 18px 14px}
   .card h4{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
-  .status{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);
-    background:var(--soft);border-radius:999px;padding:5px 10px;margin:0 0 12px}
-  .status i{width:5px;height:5px;border-radius:50%;background:var(--ink);flex:0 0 auto}
+  .card h4.sub{margin:17px 0 9px;padding-top:15px;border-top:1px solid var(--line)}
+
+  /* 오늘 운영 요약 */
+  .today{background:#F6F3EF;border:1px solid #ECE8E2;border-radius:12px;padding:12px 13px 12px}
+  .today .tline{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .tdate{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#77726B}
+  .tclock{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tstate{display:flex;align-items:center;gap:7px;margin:8px 0 0;font-size:14px;font-weight:600;
+    color:var(--ink);letter-spacing:-.015em}
+  .tstate i{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--muted);transition:background .2s}
+  .tstate[data-s="live"] i{background:var(--c-day-ln);box-shadow:0 0 0 3px rgba(78,122,92,.13)}
+  .tstate[data-s="live"][data-k="groom"] i{background:var(--c-groom-ln);box-shadow:0 0 0 3px rgba(150,105,42,.13)}
+  .tstate[data-s="live"][data-k="night"] i{background:var(--c-night-ln);box-shadow:0 0 0 3px rgba(76,87,143,.13)}
+  .tstate[data-s="live"][data-k="deep"] i{background:var(--c-deep-ln);box-shadow:0 0 0 3px rgba(89,73,127,.13)}
+  .tstate[data-s="soon"] i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-2)}
+  .tstate[data-s="shut"],.tstate[data-s="off"]{color:#6F6A63;font-weight:500}
+  .tnote{margin:6px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted)}
+  .tnote[hidden]{display:none}
+  .tblocks{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .tb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:4px 9px;border-radius:999px;
+    border:1px solid var(--line-2);background:#FFF;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tb i{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:#D6D1CA}
+  .tb b{font-weight:600;color:var(--ink)}
+  .tb[data-k="day"] i{background:var(--c-day-ln)}
+  .tb[data-k="groom"] i{background:var(--c-groom-ln)}
+  .tb[data-k="night"] i{background:var(--c-night-ln)}
+  .tb[data-k="deep"] i{background:var(--c-deep-ln)}
+  .tb.off{background:transparent;border-style:dashed;border-color:#E3DFD9;color:var(--muted)}
+  .tb.off b{color:var(--muted);font-weight:500}
+
+  /* 전체 시간표 */
   .hours{list-style:none;margin:0;padding:0}
-  .hours li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
-    font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .hours li{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    font-size:13px;padding:7px 0;border-bottom:1px solid var(--line);transition:background .2s}
   .hours li:last-child{border-bottom:0;padding-bottom:2px}
-  .hours .k{color:var(--ink-2)}
+  .hours .k{display:flex;align-items:center;gap:6px;min-width:0;color:var(--ink-2)}
   .hours .v{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
   .hours .v.off{color:var(--muted);font-weight:400}
+  .hours li.is-dim{opacity:.52}
+  .hours .tag{font-size:10px;font-weight:600;line-height:1.6;padding:2px 6px;border-radius:999px;white-space:nowrap}
+  .hours .tag[hidden]{display:none}
+  .hours .tag.off{background:#EFEBE5;color:#8E887F;font-weight:500}
+  .hours .tag.now{background:var(--tb-ln);color:#FFF}
+  .hours li[data-k="day"].is-now  {--tb-bg:var(--c-day-bg);  --tb-ln:var(--c-day-ln);  --tb-ink:var(--c-day-ink)}
+  .hours li[data-k="groom"].is-now{--tb-bg:var(--c-groom-bg);--tb-ln:var(--c-groom-ln);--tb-ink:var(--c-groom-ink)}
+  .hours li[data-k="night"].is-now{--tb-bg:var(--c-night-bg);--tb-ln:var(--c-night-ln);--tb-ink:var(--c-night-ink)}
+  .hours li[data-k="deep"].is-now {--tb-bg:var(--c-deep-bg); --tb-ln:var(--c-deep-ln); --tb-ink:var(--c-deep-ink)}
+  .hours li.is-now{background:var(--tb-bg);box-shadow:inset 3px 0 0 var(--tb-ln);
+    border-radius:9px;padding:9px 11px;border-bottom-color:transparent;margin:1px 0}
+  .hours li.is-now .k,.hours li.is-now .v{color:var(--tb-ink)}
+  .hours li.is-now .k{font-weight:600}
+  .hours li.is-now .v{font-weight:600}
+
   .hnote{margin:11px 0 0;font-size:11.5px;line-height:1.65;color:var(--muted)}
   .hsrc{display:inline-block;margin-top:7px;font-size:11.5px;color:var(--muted);text-decoration:none;
     border-bottom:1px solid var(--line-2)}
@@ -134,13 +193,16 @@
     header{padding-top:34px}
     h1{font-size:18px}
     .resorts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:20px}
-    .resorts button{padding:11px 8px;font-size:12.5px}
+    .resorts button{padding:11px 9px;font-size:12.5px}
     .rhead{margin-top:22px;flex-wrap:wrap}
     .rname{font-size:15px}
     .rmeta{font-size:12px}
     .cams{gap:6px}
     .cams button{padding:7px 12px;font-size:12px}
     .card{padding:15px 15px 12px}
+    .today{padding:11px 12px}
+    .tstate{font-size:13.5px}
+    .hours li{font-size:12.5px;gap:9px}
   }
 </style>
 </head>
@@ -148,13 +210,14 @@
 <div class="wrap">
   <header>
     <h1>스키장 실시간 CCTV</h1>
-    <p>주요 10개 스키장 슬로프 영상 · 26/27 시즌 운영시간 · 정설시간 · 최근 공지</p>
+    <p>주요 10개 스키장 슬로프 영상 · 오늘 운영 여부 · 26/27 시즌 운영시간 · 정설시간</p>
+    <p class="preview" id="preview" hidden></p>
   </header>
 
   <nav class="resorts" id="resorts" aria-label="스키장 선택"></nav>
 
-  <section aria-live="polite">
-    <div class="rhead" id="rhead"></div>
+  <section>
+    <div class="rhead" id="rhead" aria-live="polite"></div>
     <div class="stage" id="stage"></div>
     <div class="cams" id="cams"></div>
     <div class="info" id="info"></div>
@@ -162,6 +225,7 @@
 
   <footer>
     <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다. 무주·하이원·오투는 중계 서버를 거쳐 재생됩니다.</p>
+    <p>오늘 운영 여부와 시간대 강조는 한국 표준시(KST) 기준으로 계산하며 1분마다 자동으로 갱신됩니다.</p>
     <p>운영시간·정설시간은 각 리조트 공식 안내 기준이며, 기상과 현장 상황에 따라 바뀔 수 있습니다. 방문 전 공식 공지를 확인하세요.</p>
   </footer>
 </div>
@@ -180,12 +244,30 @@ function esc(s){
 /*
  * 26/27 시즌 운영시간은 각 리조트 공식 홈페이지·공지에서 확인한 값입니다.
  * noticeAsOf: 공지 목록을 마지막으로 확인한 날짜.
+ *
+ * sched 한 줄이 시간표 한 줄입니다.
+ *   k    시간대 이름 (주간 / 정설 / 야간 / 심야 / 새벽 / 자정 / 백야)
+ *   s,e  시작·끝 (HH:MM). 끝이 시작보다 이르면 자정을 넘긴 시간대입니다.
+ *   text 시간 대신 적는 문구 (예: '미운영')
+ *   days 이 요일(0=일 ~ 6=토)에만 운영
+ *   eveHoliday 공휴일 전일에도 운영 (days와 함께 쓰면 금·토·공휴일 전일)
+ *   sub  시간 옆에 붙는 짧은 조건 (예: '금·토')
+ *   from / until  이 날부터 / 이 날까지만 운영
+ *   off  [['YYYY-MM-DD','YYYY-MM-DD'], …] 미운영 구간 (끝이 null이면 그 뒤 계속)
+ *   ex   이 날짜만 제외
+ *   why  오늘 운영하지 않을 때 붙는 짧은 사유 (예: '중단', '미개장')
  */
 const RESORTS = [
   {
     id:'yongpyong', name:'모나용평', region:'강원 평창',
     official:'https://www.yongpyong.co.kr/kor/guide/realTimeNews/ypResortWebcam.do',
-    hours:[['주간','08:30 ~ 16:30'],['정설','16:30 ~ 18:00'],['야간','18:00 ~ 22:00'],['심야','미운영']],
+    sched:[
+      {k:'주간', s:'08:30', e:'16:30'},
+      {k:'정설', s:'16:30', e:'18:00'},
+      {k:'야간', s:'18:00', e:'22:00', off:[['2026-12-06','2026-12-10']], why:'중단'},
+      {k:'심야', text:'미운영'}
+    ],
+    todayNote:'야간은 12/6~12/10 운영 중단, 12/11부터 재개 예정',
     hoursNote:'정설 시간에는 리프트 이용 불가 · 이용 시간이 정설과 겹치면 1시간 30분 자동 연장',
     hoursSrc:'https://yongpyong.co.kr/kor/skiNboard/utilizationFee/rentCharge.do',
     noticeAll:'https://www.yongpyong.co.kr/kor/guide/notice/list.do',
@@ -212,9 +294,14 @@ const RESORTS = [
   {
     id:'high1', name:'하이원리조트', region:'강원 정선',
     official:'https://www.high1.com/ski/index.do',
-    hours:[['주간','09:00 ~ 16:00'],['정설','16:00 ~ 18:00'],['야간','18:00 ~ 22:00'],['심야','미운영']],
+    sched:[
+      {k:'주간', s:'09:00', e:'16:00'},
+      {k:'정설', s:'16:00', e:'18:00'},
+      {k:'야간', s:'18:00', e:'22:00', off:[['2026-12-10',null]], why:'미개장'},
+      {k:'심야', text:'미운영'}
+    ],
+    todayNote:'12/10 기준 야간 슬로프 미개장 · 개장 일정은 공식 공지 확인',
     hoursNote:'26/27 시즌 눈썰매장 미운영 · 슬로프 운영은 당일 슬로프 현황 확인',
-    status:'12/10 기준 · 야간 슬로프 미개장',
     hoursSrc:'https://www.high1.com/www/contents.do?key=1806',
     noticeAll:'https://www.high1.com/ski/selectBbsNttList.do?bbsNo=85&key=756',
     notices:[
@@ -249,7 +336,14 @@ const RESORTS = [
   {
     id:'jisan', name:'지산포레스트', region:'경기 이천',
     official:'https://www.jisanresort.co.kr/w2/ski/',
-    hours:[['새벽','07:00 ~ 09:00 (토·일)'],['주간','09:00 ~ 17:00'],['정설','17:00 ~ 18:30'],['야간','18:30 ~ 24:00'],['심야','24:00 ~ 02:00']],
+    sched:[
+      {k:'새벽', s:'07:00', e:'09:00', days:[0,6], sub:'토·일', off:[['2026-12-07','2026-12-13']], why:'주간 일정'},
+      {k:'주간', s:'09:00', e:'17:00'},
+      {k:'정설', s:'17:00', e:'18:30'},
+      {k:'야간', s:'18:30', e:'24:00'},
+      {k:'심야', s:'24:00', e:'02:00'}
+    ],
+    todayNote:'공지 주간 일정(12/7~12/13)에는 새벽 시간대가 없습니다',
     hoursNote:'새벽은 토·일만 · 심야는 2월 공지 시까지 계속 운영',
     hoursSrc:'https://www.jisanresort.co.kr/w2/ski/slopes/schedule.asp',
     noticeAll:'https://www.jisanresort.co.kr/w/event/notice.asp?schGubun=ski',
@@ -271,9 +365,14 @@ const RESORTS = [
   {
     id:'welli', name:'웰리힐리파크', region:'강원 횡성',
     official:'https://www.wellihillipark.com/snowpark',
-    hours:[['주간','09:00 ~ 16:30'],['정설','16:30 ~ 18:30'],['야간','18:30 ~ 22:00'],['심야','22:00 ~ 24:00']],
+    sched:[
+      {k:'주간', s:'09:00', e:'16:30'},
+      {k:'정설', s:'16:30', e:'18:30', off:[['2026-12-06','2026-12-13']], why:'주간만'},
+      {k:'야간', s:'18:30', e:'22:00', off:[['2026-12-06','2026-12-13']], why:'주간만'},
+      {k:'심야', s:'22:00', e:'24:00', off:[['2026-12-06','2026-12-13']], why:'주간만'}
+    ],
+    todayNote:'12/6~12/13은 주간만 운영 (공식 스노우파크 운영일정)',
     hoursNote:'12/31은 23:30까지 · 주중 야간(일~목) 정상·S1·S2 슬로프는 21:00까지',
-    status:'12/6~12/13 주간만 운영',
     hoursSrc:'https://www.wellihillipark.com/snowpark/ski-school/schedule/operation',
     noticeAll:'https://www.wellihillipark.com/home/customer/notice',
     notices:[
@@ -293,9 +392,15 @@ const RESORTS = [
   {
     id:'elysian', name:'엘리시안 강촌', region:'강원 춘천',
     official:'https://www.elysian.co.kr/about-gangchon/ski',
-    hours:[['주간','09:00 ~ 17:00'],['정설','17:00 ~ 18:30'],['야간','18:30 ~ 22:00'],['심야','22:00 ~ 24:00'],['백야','00:00 ~ 03:00']],
-    hoursNote:'오늘(12/10)은 주간만 운영 · 야간·심야·백야는 슬로프 현황 CLOSE',
-    status:'12/10 기준 · 야간·심야 미운영',
+    sched:[
+      {k:'주간', s:'09:00', e:'17:00'},
+      {k:'정설', s:'17:00', e:'18:30', off:[['2026-12-10',null]], why:'CLOSE'},
+      {k:'야간', s:'18:30', e:'22:00', off:[['2026-12-10',null]], why:'CLOSE'},
+      {k:'심야', s:'22:00', e:'24:00', off:[['2026-12-10',null]], why:'CLOSE'},
+      {k:'백야', s:'00:00', e:'03:00', off:[['2026-12-10',null]], why:'CLOSE'}
+    ],
+    todayNote:'12/10 현재 야간·심야·백야는 슬로프 현황 CLOSE',
+    hoursNote:'백야는 공지된 날짜에만 운영 · 슬로프별 운영 여부는 공식 슬로프 현황 확인',
     hoursSrc:'https://www.elysian.co.kr/about-gangchon/ski',
     noticeAll:'https://elysian.co.kr/customer-notice',
     notices:[
@@ -317,9 +422,14 @@ const RESORTS = [
   {
     id:'alpensia', name:'알펜시아리조트', region:'강원 평창',
     official:'https://www.alpensia.com/ski/use-cost-lift.do',
-    hours:[['주간','09:00 ~ 17:00'],['정설','17:00 ~ 18:30'],['야간','18:30 ~ 21:30'],['심야','미운영']],
+    sched:[
+      {k:'주간', s:'09:00', e:'17:00'},
+      {k:'정설', s:'17:00', e:'18:30'},
+      {k:'야간', s:'18:30', e:'21:30', from:'2026-12-19', until:'2027-02-13', why:'12/19~'},
+      {k:'심야', text:'미운영'}
+    ],
+    todayNote:'12/10 재개장 · 야간은 12/19~2/13 운영',
     hoursNote:'야간 운영 12/19~2/13 · 주간 운영 개장~12/18, 2/14~3/7',
-    status:'12/10 재개장 (임시 휴장 종료)',
     hoursSrc:'https://www.alpensia.com/guide/total-use-cost-ski.do',
     noticeAll:'https://www.alpensia.com/customer/notice/selectBoardList.do',
     notices:[
@@ -333,9 +443,14 @@ const RESORTS = [
   {
     id:'phoenix', name:'휘닉스 스노우파크', region:'강원 평창',
     official:'https://phoenixhnr.co.kr/page/pyeongchang/guide/operation/sketchMovie',
-    hours:[['주간','09:00 ~ 16:00'],['정설','16:00 ~ 18:00'],['야간','18:00 ~ 22:00'],['심야','22:00 ~ 23:40']],
-    hoursNote:'심야는 12/25~ 예정, 금·토만 (12/31 미운영) · 12/11부터 야간 운영 재개(호크1·스패로우)',
-    status:'12/6~12/10 주간만 · 12/11 야간 재개',
+    sched:[
+      {k:'주간', s:'09:00', e:'16:00'},
+      {k:'정설', s:'16:00', e:'18:00'},
+      {k:'야간', s:'18:00', e:'22:00', off:[['2026-12-06','2026-12-10']], why:'중단'},
+      {k:'심야', s:'22:00', e:'23:40', from:'2026-12-25', days:[5,6], sub:'금·토', ex:['2026-12-31'], why:'12/25~'}
+    ],
+    todayNote:'12/11부터 야간 재개(호크1·스패로우) · 심야는 12/25~ 금·토만',
+    hoursNote:'심야는 12/25~ 예정, 금·토만 (12/31 미운영)',
     hoursSrc:'https://phoenixhnr.co.kr/page/customer/notice/14515',
     noticeAll:'https://phoenixhnr.co.kr/page/customer/notice',
     notices:[
@@ -357,9 +472,15 @@ const RESORTS = [
   {
     id:'konjiam', name:'곤지암리조트', region:'경기 광주',
     official:'https://m.konjiamresort.co.kr/ski/skiGuide.dev',
-    hours:[['주간','09:00 ~ 18:00'],['정설','18:00 ~ 19:00'],['야간','19:00 ~ 02:00'],['심야','야간에 포함']],
+    sched:[
+      {k:'주간', s:'09:00', e:'18:00'},
+      {k:'정설', s:'18:00', e:'19:00'},
+      {k:'야간', s:'19:00', e:'02:00'},
+      {k:'심야', text:'야간에 포함'}
+    ],
+    closed:{always:true, why:'26/27 시즌 개장 준비 중 (12/9 공지)'},
+    todayNote:'12/9 공지 기준 개장 준비 중',
     hoursNote:'공식 안내 리프트·슬로프 09:00~다음날 02:00 · 성수기 얼리모닝 주말 07:00·주중 08:00',
-    status:'26/27 개장 준비 중 (12/10 공지)',
     hoursSrc:'https://m.konjiamresort.co.kr/ski/skiInfo.dev',
     noticeAll:'https://m.konjiamresort.co.kr/contact/notice.dev',
     notices:[
@@ -380,7 +501,13 @@ const RESORTS = [
   {
     id:'o2', name:'오투리조트', region:'강원 태백',
     official:'https://www.o2resort.com/GDE/webcam.jsp',
-    hours:[['주간','09:00 ~ 16:30'],['정설','16:30 ~ 18:00'],['야간','18:00 ~ 21:30'],['심야','미운영']],
+    sched:[
+      {k:'주간', s:'09:00', e:'16:30'},
+      {k:'정설', s:'16:30', e:'18:00'},
+      {k:'야간', s:'18:00', e:'21:30', days:[5,6], eveHoliday:true, sub:'금·토·공휴일 전일', why:'금·토만'},
+      {k:'심야', text:'미운영'}
+    ],
+    todayNote:'야간은 금·토·공휴일 전일만 운영',
     hoursNote:'야간은 금·토·공휴일 전일만 운영',
     hoursSrc:'https://www.o2resort.com/GDE/totalPrice_skiLift.jsp',
     noticeAll:'https://www.o2resort.com/news/list.xhtml?division=0004',
@@ -405,9 +532,16 @@ const RESORTS = [
   {
     id:'muju', name:'무주덕유산리조트', region:'전북 무주',
     official:'https://www.mdysresort.com/guide/webcam_popup_jh.asp?cam_num=07',
-    hours:[['새벽','07:00 ~ 09:00'],['주간','09:00 ~ 16:00'],['정설','16:00 ~ 18:00'],['야간','18:00 ~ 22:00'],['자정','22:00 ~ 24:00']],
-    hoursNote:'야간은 12/3부터 휴장 · 기상 악화로 12/6부터 스키장 휴장',
-    status:'스키장 휴장 중 (12/6~)',
+    sched:[
+      {k:'새벽', s:'07:00', e:'09:00'},
+      {k:'주간', s:'09:00', e:'16:00'},
+      {k:'정설', s:'16:00', e:'18:00'},
+      {k:'야간', s:'18:00', e:'22:00'},
+      {k:'자정', s:'22:00', e:'24:00'}
+    ],
+    closed:{from:'2026-12-06', why:'기상 악화로 스키장 휴장 (12/6~)'},
+    todayNote:'12/6부터 스키장 휴장 (공식 공지)',
+    hoursNote:'야간 휴장(12/3~)에 이어 12/6부터 스키장 전체 휴장 · 위 시간표는 정상 운영 시 기준',
     hoursSrc:'https://www.mdysresort.com/convert_main_slope_221207.asp',
     noticeAll:'https://www.mdysresort.com/guide/notice_list.asp',
     notices:[
@@ -434,6 +568,148 @@ const RESORTS = [
   }
 ];
 
+/* ---------- 날짜·시간 계산 (모두 KST 기준) ---------- */
+const KST_TZ = 'Asia/Seoul';
+const WD = ['일','월','화','수','목','금','토'];
+/* 시간대 → 색 키 */
+const BK = {'주간':'day','정설':'groom','야간':'night','심야':'deep','자정':'deep','백야':'deep','새벽':'day'};
+
+/* 2026-27 시즌 공휴일 — 오투 '공휴일 전일' 야간 판정에만 사용 */
+const HOLIDAYS = new Set([
+  '2026-12-25',
+  '2027-01-01',
+  '2027-02-05','2027-02-06','2027-02-07','2027-02-08',
+  '2027-03-01'
+]);
+
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function hm(t){ const a = String(t).split(':'); return (+a[0]) * 60 + (+a[1]); }
+function addDays(ymd, n){
+  const p = ymd.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function dowOf(ymd){
+  const p = ymd.split('-').map(Number);
+  return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
+}
+function kstNow(){
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: KST_TZ, year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', hour12:false
+  }).formatToParts(new Date());
+  const o = {};
+  parts.forEach(function(p){ o[p.type] = p.value; });
+  let hh = parseInt(o.hour, 10); if (hh === 24) hh = 0;
+  const mi = parseInt(o.minute, 10);
+  const ymd = o.year + '-' + o.month + '-' + o.day;
+  return { ymd: ymd, dow: dowOf(ymd), hh: hh, mi: mi, min: hh * 60 + mi };
+}
+
+/* ?previewTime=17:00 / ?previewDate=2026-12-11 — 검증용 미리보기 (기본은 항상 실제 KST 현재 시각) */
+const Q = new URLSearchParams(location.search);
+const PREVIEW = (function(){
+  const t = Q.get('previewTime'), d = Q.get('previewDate');
+  const tOk = !!t && /^([01]?\d|2[0-3]):[0-5]\d$/.test(t);
+  const dOk = !!d && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  return (tOk || dOk) ? { time: tOk ? t : null, date: dOk ? d : null } : null;
+})();
+
+function view(){
+  const now = kstNow();
+  let ymd = now.ymd, hh = now.hh, mi = now.mi;
+  if (PREVIEW){
+    if (PREVIEW.date) ymd = PREVIEW.date;
+    if (PREVIEW.time){
+      const a = PREVIEW.time.split(':');
+      hh = parseInt(a[0], 10); mi = parseInt(a[1], 10);
+    }
+  }
+  return { ymd: ymd, dow: dowOf(ymd), hh: hh, mi: mi, min: hh * 60 + mi, preview: !!PREVIEW };
+}
+
+/* ---------- 오늘 운영 판정 ---------- */
+function closedOn(r, d){
+  const c = r.closed;
+  if (!c) return false;
+  if (c.always) return true;
+  if (c.from && d.ymd < c.from) return false;
+  if (c.until && d.ymd > c.until) return false;
+  return true;
+}
+
+function blockOn(r, b, d){
+  if (b.text) return false;                       /* 미운영 */
+  if (closedOn(r, d)) return false;               /* 리조트 휴장 */
+  if (b.from && d.ymd < b.from) return false;
+  if (b.until && d.ymd > b.until) return false;
+  if (b.off && b.off.some(function(g){ return d.ymd >= g[0] && (!g[1] || d.ymd <= g[1]); })) return false;
+  if (b.ex && b.ex.indexOf(d.ymd) >= 0) return false;
+  if (b.days){
+    if (b.days.indexOf(d.dow) >= 0) return true;
+    return !!(b.eveHoliday && HOLIDAYS.has(addDays(d.ymd, 1)));
+  }
+  if (b.eveHoliday && !HOLIDAYS.has(addDays(d.ymd, 1))) return false;
+  return true;
+}
+
+function blockValue(b){
+  if (b.text) return b.text;
+  return b.s + ' ~ ' + b.e + (b.sub ? ' (' + b.sub + ')' : '');
+}
+
+/* 그 날 실제 운영 시간대와 지금 어느 시간대인지 계산 */
+function liveState(r, d){
+  const rows = r.sched.map(function(b){
+    const on = blockOn(r, b, d);
+    return {
+      k: b.k, key: BK[b.k] || 'day', on: on, text: b.text || '',
+      val: blockValue(b), s: b.s || '', e: b.e || '',
+      why: on ? '' : (b.why || '휴무')
+    };
+  });
+  const closed = closedOn(r, d);
+  let running = null, spill = false, next = null;
+
+  if (!closed){
+    /* 오늘 시작하는 시간대 */
+    for (let i = 0; i < r.sched.length; i++){
+      if (!rows[i].on) continue;
+      const b = r.sched[i];
+      const s = hm(b.s); let e = hm(b.e); if (e <= s) e += 1440;
+      if (d.min >= s && d.min < e){ running = b.k; break; }
+    }
+    /* 어제 시작해 자정을 넘겨 이어지는 시간대 (심야·백야) */
+    if (!running){
+      const ys = addDays(d.ymd, -1);
+      const yd = { ymd: ys, dow: dowOf(ys) };
+      for (let i = 0; i < r.sched.length; i++){
+        const b = r.sched[i];
+        if (!blockOn(r, b, yd)) continue;
+        const s = hm(b.s); let e = hm(b.e); if (e <= s) e += 1440;
+        if (d.min + 1440 >= s && d.min + 1440 < e){ running = b.k; spill = true; break; }
+      }
+    }
+    /* 아직 시작하지 않은 다음 시간대 */
+    if (!running){
+      let best = null;
+      for (let i = 0; i < r.sched.length; i++){
+        if (!rows[i].on) continue;
+        const s = hm(r.sched[i].s);
+        if (s > d.min && (!best || s < best.s)) best = { k: r.sched[i].k, s: s };
+      }
+      if (best) next = { k: best.k, time: pad2(Math.floor(best.s / 60)) + ':' + pad2(best.s % 60) };
+    }
+  }
+
+  return {
+    rows: rows, closed: closed, running: running, spill: spill, next: next,
+    closedWhy: closed ? ((r.closed && r.closed.why) || '') : ''
+  };
+}
+
+/* ===== DOM ===== */
 const $resorts = document.getElementById('resorts');
 const $rhead   = document.getElementById('rhead');
 const $stage   = document.getElementById('stage');
@@ -448,19 +724,19 @@ const noticeCache = new Map();
 /* ---------- resort grid ---------- */
 function renderResorts(){
   $resorts.innerHTML = '';
-  RESORTS.forEach(r => {
+  RESORTS.forEach(function(r){
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.id = r.id;
-    b.textContent = r.name;
+    b.innerHTML = '<span class="dot"></span>' + esc(r.name);
     b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => select(r.id));
+    b.addEventListener('click', function(){ select(r.id); });
     $resorts.appendChild(b);
   });
 }
 
 function markResorts(){
-  [...$resorts.children].forEach(b => {
+  [...$resorts.children].forEach(function(b){
     const on = b.dataset.id === current;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -492,7 +768,7 @@ function playHls(url, label, official){
   v.setAttribute('autoplay','');
   $stage.appendChild(v);
 
-  const fail = () => {
+  const fail = function(){
     $stage.innerHTML = '';
     const d = overlay(
       '<div><strong>' + esc(label) + '</strong>' +
@@ -501,7 +777,7 @@ function playHls(url, label, official){
       '<button type="button" id="retry">다시 연결</button></div>'
     );
     const btn = d.querySelector('#retry');
-    if (btn) btn.addEventListener('click', () => playHls(url, label, official));
+    if (btn) btn.addEventListener('click', function(){ playHls(url, label, official); });
   };
 
   const nativeHls = v.canPlayType('application/vnd.apple.mpegurl');
@@ -514,13 +790,13 @@ function playHls(url, label, official){
     });
     hls.loadSource(url);
     hls.attachMedia(v);
-    hls.on(window.Hls.Events.MANIFEST_PARSED, () => { v.play().catch(()=>{}); });
-    hls.on(window.Hls.Events.ERROR, (e, data) => {
+    hls.on(window.Hls.Events.MANIFEST_PARSED, function(){ v.play().catch(function(){}); });
+    hls.on(window.Hls.Events.ERROR, function(e, data){
       if (data && data.fatal) fail();
     });
   } else if (nativeHls){
     v.src = url;
-    v.play().catch(()=>{});
+    v.play().catch(function(){});
     v.addEventListener('error', fail, {once:true});
   } else {
     fail();
@@ -539,21 +815,24 @@ function playIframe(src){
 
 /* ---------- hours + notices ---------- */
 function renderInfo(r){
-  const hours = r.hours.map(([k, v]) => {
-    const off = /미운영/.test(v);
-    return '<li><span class="k">' + esc(k) + '</span>' +
-      '<span class="v' + (off ? ' off' : '') + '">' + esc(v) + '</span></li>';
+  const rows = r.sched.map(function(b, i){
+    const isText = !!b.text;
+    return '<li data-i="' + i + '" data-k="' + (BK[b.k] || 'day') + '">' +
+      '<span class="k">' + esc(b.k) + '<span class="tag" hidden></span></span>' +
+      '<span class="v' + (isText ? ' off' : '') + '">' + esc(blockValue(b)) + '</span>' +
+    '</li>';
   }).join('');
-
-  const status = r.status
-    ? '<p class="status"><i></i>' + esc(r.status) + '</p>'
-    : '';
 
   $info.innerHTML =
     '<div class="card">' +
-      '<h4>26/27 운영시간 · 정설시간</h4>' +
-      status +
-      '<ul class="hours">' + hours + '</ul>' +
+      '<div class="today">' +
+        '<div class="tline"><span class="tdate" id="tdate"></span><span class="tclock" id="tclock"></span></div>' +
+        '<p class="tstate" id="tstate"><i></i><span id="tstateTxt"></span></p>' +
+        '<p class="tnote" id="tnote" hidden></p>' +
+        '<div class="tblocks" id="tblocks"></div>' +
+      '</div>' +
+      '<h4 class="sub">26/27 전체 시간표</h4>' +
+      '<ul class="hours" id="hours">' + rows + '</ul>' +
       '<p class="hnote">' + esc(r.hoursNote) + '</p>' +
       '<a class="hsrc" href="' + esc(r.hoursSrc) + '" target="_blank" rel="noopener">공식 안내 보기 ↗</a>' +
     '</div>' +
@@ -563,7 +842,7 @@ function renderInfo(r){
       '<a class="nall" href="' + esc(r.noticeAll) + '" target="_blank" rel="noopener">공식 공지사항 전체보기 ↗</a>' +
     '</div>';
 
-  paintNotices(r, noticeCache.get(r.id) || r.notices.map(n => ({title:n[0], date:n[1], url:n[2]})));
+  paintNotices(r, noticeCache.get(r.id) || r.notices.map(function(n){ return {title:n[0], date:n[1], url:n[2]}; }));
   loadNotices(r);
 }
 
@@ -574,23 +853,91 @@ function paintNotices(r, items){
     ul.outerHTML = '<p class="nempty" id="notices">새 공지는 공식 공지사항에서 확인해 주세요.</p>';
     return;
   }
-  ul.innerHTML = items.slice(0, 5).map(it =>
-    '<li><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + '</a>' +
-    (it.date ? '<span class="nd">' + esc(it.date) + '</span>' : '') + '</li>'
-  ).join('');
+  ul.innerHTML = items.slice(0, 5).map(function(it){
+    return '<li><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + '</a>' +
+      (it.date ? '<span class="nd">' + esc(it.date) + '</span>' : '') + '</li>';
+  }).join('');
 }
 
 /* 최신 공지를 중계 서버에서 받아 옵니다. 실패하면 내장된 목록을 그대로 둡니다. */
 function loadNotices(r){
   if (noticeCache.has(r.id)) return;
   fetch(PROXY + '/api/notices?resort=' + encodeURIComponent(r.id))
-    .then(res => res.ok ? res.json() : null)
-    .then(j => {
+    .then(function(res){ return res.ok ? res.json() : null; })
+    .then(function(j){
       if (!j || !j.ok || !Array.isArray(j.items) || !j.items.length) return;
       noticeCache.set(r.id, j.items);
       if (current === r.id) paintNotices(r, j.items);
     })
-    .catch(() => {});
+    .catch(function(){});
+}
+
+/* ---------- 지금 상태 그리기 (1분마다) ---------- */
+function paint(){
+  const r = RESORTS.filter(function(x){ return x.id === current; })[0];
+  if (!r) return;
+  const $tdate = document.getElementById('tdate');
+  if (!$tdate) return;
+
+  const d = view();
+  const st = liveState(r, d);
+
+  $tdate.textContent = d.ymd.slice(5).replace('-', '.') + ' (' + WD[d.dow] + ')';
+  document.getElementById('tclock').textContent = pad2(d.hh) + ':' + pad2(d.mi) + ' KST';
+
+  const $st = document.getElementById('tstate');
+  let mode = 'off', label = '운영 종료', key = '';
+  if (st.closed){ mode = 'shut'; label = '오늘 휴장'; }
+  else if (st.running){ mode = 'live'; label = '지금 ' + st.running + ' 운영 중'; key = BK[st.running] || ''; }
+  else if (st.next){ mode = 'soon'; label = '운영 전 · ' + st.next.time + ' ' + st.next.k + ' 시작'; key = BK[st.next.k] || ''; }
+  $st.dataset.s = mode;
+  $st.dataset.k = key;
+  document.getElementById('tstateTxt').textContent = label;
+
+  const $note = document.getElementById('tnote');
+  let note = '';
+  if (st.closed) note = st.closedWhy;
+  else if (st.spill) note = '자정을 넘겨 이어지는 시간대입니다';
+  else note = r.todayNote || '';
+  $note.textContent = note;
+  $note.hidden = !note;
+
+  document.getElementById('tblocks').innerHTML = st.closed
+    ? '<span class="tb off"><b>전 시간대</b> 휴장</span>'
+    : st.rows.map(function(row){
+        return row.on
+          ? '<span class="tb" data-k="' + row.key + '"><i></i><b>' + esc(row.k) + '</b> ' + esc(row.s + '–' + row.e) + '</span>'
+          : '<span class="tb off" data-k="' + row.key + '"><b>' + esc(row.k) + '</b> ' + esc(row.why) + '</span>';
+      }).join('');
+
+  const lis = document.getElementById('hours').children;
+  for (let i = 0; i < lis.length; i++){
+    const li = lis[i], row = st.rows[i];
+    if (!row) continue;
+    const now = !!(row.on && st.running === row.k);
+    li.classList.toggle('is-now', now);
+    li.classList.toggle('is-dim', !row.on && !now);
+    const tag = li.querySelector('.tag');
+    if (now){ tag.hidden = false; tag.className = 'tag now'; tag.textContent = '진행 중'; }
+    else if (!row.on && !row.text){ tag.hidden = false; tag.className = 'tag off'; tag.textContent = row.why; }
+    else { tag.hidden = true; tag.textContent = ''; }
+  }
+
+  paintDots(d);
+}
+
+function paintDots(d){
+  const kids = $resorts.children;
+  for (let i = 0; i < kids.length; i++){
+    const btn = kids[i];
+    const r = RESORTS.filter(function(x){ return x.id === btn.dataset.id; })[0];
+    if (!r) continue;
+    const st = liveState(r, d);
+    const dot = btn.querySelector('.dot');
+    dot.className = 'dot' + (st.running ? ' live' : (st.closed ? ' shut' : ''));
+    dot.setAttribute('data-k', st.running ? (BK[st.running] || '') : '');
+    btn.title = r.name + ' · ' + (st.closed ? '오늘 휴장' : (st.running ? st.running + ' 운영 중' : '운영 종료'));
+  }
 }
 
 /* ---------- resort view ---------- */
@@ -599,7 +946,7 @@ function select(id){
   camIndex = 0;
   markResorts();
 
-  const r = RESORTS.find(x => x.id === id);
+  const r = RESORTS.filter(function(x){ return x.id === id; })[0];
   if (!r) return;
 
   $rhead.innerHTML =
@@ -610,22 +957,23 @@ function select(id){
   $cams.innerHTML = '';
   $stage.hidden = false;
 
-  r.cams.forEach((c, i) => {
+  r.cams.forEach(function(c, i){
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = c.n;
     b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-    b.addEventListener('click', () => { camIndex = i; markCams(); playCam(r, i); });
+    b.addEventListener('click', function(){ camIndex = i; markCams(); playCam(r, i); });
     $cams.appendChild(b);
   });
 
   markCams();
   playCam(r, 0);
   renderInfo(r);
+  paint();
 }
 
 function markCams(){
-  [...$cams.children].forEach((b, i) => {
+  [...$cams.children].forEach(function(b, i){
     const on = i === camIndex;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -654,24 +1002,40 @@ function playMuju(r, c){
   const label = r.name + ' · ' + c.n;
   overlay('<div><strong>' + esc(label) + '</strong><p>영상을 불러오는 중…</p></div>');
   fetch(PROXY + '/api/muju?cam=' + c.cam)
-    .then(res => res.json())
-    .then(j => {
+    .then(function(res){ return res.json(); })
+    .then(function(j){
       if (!j || !j.ok) throw new Error('no-playlist');
       playHls(PROXY + j.playlist, label, r.official);
     })
-    .catch(() => {
+    .catch(function(){
       clearStage();
       overlay('<div><strong>' + esc(label) + '</strong>' +
         '<p>영상을 불러오지 못했습니다.<br>잠시 뒤 다시 시도해 주세요.</p>' +
         '<p style="margin-top:10px"><a href="' + esc(r.official) + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' +
         '<button type="button" id="retry">다시 연결</button></div>');
       const btn = $stage.querySelector('#retry');
-      if (btn) btn.addEventListener('click', () => playCam(r, camIndex));
+      if (btn) btn.addEventListener('click', function(){ playCam(r, camIndex); });
     });
 }
 
+/* ---------- 시작 ---------- */
+function setupPreviewBanner(){
+  if (!PREVIEW) return;
+  const d = view();
+  const el = document.getElementById('preview');
+  el.hidden = false;
+  el.textContent = '미리보기 · ' + d.ymd + ' (' + WD[d.dow] + ') ' + pad2(d.hh) + ':' + pad2(d.mi) +
+    ' KST 기준 · 실제 접속은 현재 시각으로 표시됩니다';
+}
+
 renderResorts();
-select('yongpyong');
+const startId = (function(){
+  const q = Q.get('resort');
+  return (q && RESORTS.some(function(x){ return x.id === q; })) ? q : 'yongpyong';
+})();
+select(startId);
+setupPreviewBanner();
+setInterval(function(){ if (!view().preview) paint(); }, 60000);
 </script>
 </body>
 </html>
