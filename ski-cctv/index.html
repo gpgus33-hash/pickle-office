@@ -155,12 +155,13 @@
     padding:3px 8px 3px 7px;border-radius:999px;
     background:var(--lv-bg,#FCFBF9);border:1px solid var(--lv-bd,var(--line-2));color:var(--lv-ink,var(--ink-2))}
   .sc i{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--lv-ln,#B9B3AA)}
-  .sc[data-lv="초급"]  {--lv-bg:#EEF4EF;--lv-bd:#D7E3DA;--lv-ink:#2F5A40;--lv-ln:#5F8F6E}
-  .sc[data-lv="초중급"]{--lv-bg:#EDF1F4;--lv-bd:#D6DFE6;--lv-ink:#33505F;--lv-ln:#5C8296}
-  .sc[data-lv="중급"]  {--lv-bg:#ECEEF7;--lv-bd:#D7DBEA;--lv-ink:#2E3760;--lv-ln:#5A679E}
-  .sc[data-lv="중상급"]{--lv-bg:#F7F0E4;--lv-bd:#E9DDC7;--lv-ink:#5F4318;--lv-ln:#96692A}
-  .sc[data-lv="상급"]  {--lv-bg:#FAEDE6;--lv-bd:#EFD9CD;--lv-ink:#6E3A24;--lv-ln:#B26A45}
-  .sc[data-lv="최상급"]{--lv-bg:#EEECEB;--lv-bd:#DAD6D2;--lv-ink:#2A2622;--lv-ln:#3B3631}
+  /* 난이도 색 — 10개 리조트 공통. 같은 난이도는 어디서나 같은 색 */
+  .sc[data-lv="초급"]  {--lv-bg:#EDF3EE;--lv-bd:#D2E1D6;--lv-ink:#2C5539;--lv-ln:#5C8A69}
+  .sc[data-lv="초중급"]{--lv-bg:#E8F1F1;--lv-bd:#CDE0E0;--lv-ink:#235052;--lv-ln:#4E8484}
+  .sc[data-lv="중급"]  {--lv-bg:#E9EEF6;--lv-bd:#D3DEEC;--lv-ink:#294163;--lv-ln:#52759E}
+  .sc[data-lv="중상급"]{--lv-bg:#F8F0E2;--lv-bd:#EADCC4;--lv-ink:#64431A;--lv-ln:#9A6B2C}
+  .sc[data-lv="상급"]  {--lv-bg:#FBECE7;--lv-bd:#F1D8CE;--lv-ink:#6F3524;--lv-ln:#BE6A55}
+  .sc[data-lv="최상급"]{--lv-bg:#EDEBE9;--lv-bd:#D8D4CF;--lv-ink:#26221E;--lv-ln:#38332E}
 
   /* 전체 시간표 */
   .hours{list-style:none;margin:0;padding:0}
@@ -251,7 +252,7 @@
     <p>오늘 운영 여부와 시간대 강조는 한국 표준시(KST) 기준으로 계산하며 1분마다 자동으로 갱신됩니다.</p>
     <p>운영시간·정설시간은 각 리조트 공식 안내 기준이며, 기상과 현장 상황에 따라 바뀔 수 있습니다. 방문 전 공식 공지를 확인하세요.</p>
     <p>개장·휴장 현황은 2026년 12월 10일 각 리조트 공식 홈페이지(공지사항·슬로프/리프트 운영현황)에서 직접 확인했습니다.</p>
-    <p>오픈 슬로프 칩은 같은 날 각 리조트 공식 슬로프 현황에서 OPEN으로 표시된 면만 담았습니다. 색 점은 난이도(초급 그린 · 중급 블루 · 상급 앰버 · 최상급 슬레이트)입니다.</p>
+    <p>오픈 슬로프 칩은 같은 날 각 리조트 공식 슬로프 현황에서 OPEN으로 표시된 면만 담았습니다. 슬로프 이름 뒤 괄호가 난이도이고, 칩 색과 점 색도 난이도를 따릅니다 — 초급 그린 · 초중급 틸 · 중급 블루 · 중상급 앰버 · 상급 코랄 · 최상급 차콜.</p>
   </footer>
 </div>
 
@@ -991,7 +992,7 @@ function paintSlopes(r, st){
       list.map(function(s){
         const lv = s[1] || '';
         return '<span class="sc" data-lv="' + esc(lv) + '" title="' + esc(s[0] + (lv ? ' · ' + lv : '')) + '">' +
-          '<i></i>' + esc(s[0]) + '</span>';
+          '<i></i>' + esc(s[0]) + (lv ? ' (' + esc(lv) + ')' : '') + '</span>';
       }).join('') +
     '</div>';
 }

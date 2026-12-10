@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>390px 미리보기</title>
+<style>
+  html,body{margin:0;background:#8A857E}
+  .phone{width:390px;margin:0 auto;background:#F7F5F2}
+  iframe{width:390px;border:0;display:block;background:#F7F5F2}
+</style>
+</head>
+<body>
+<div class="phone"><iframe id="f" title="390px 미리보기"></iframe></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var r = q.get('resort') || 'yongpyong';
+  var t = q.get('previewTime') || '';
+  var h = q.get('h') || '844';
+  var f = document.getElementById('f');
+  f.style.height = h + 'px';
+  f.src = './index.html?resort=' + encodeURIComponent(r) + (t ? '&previewTime=' + encodeURIComponent(t) : '');
+</script>
+</body>
+</html>
