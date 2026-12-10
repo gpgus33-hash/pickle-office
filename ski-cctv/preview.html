@@ -3,7 +3,12 @@
 <style>html,body{margin:0;background:#8A857E}iframe{width:390px;height:880px;border:0;display:block;margin:0 auto;background:#F7F5F2}</style>
 </head><body><iframe id="f" src="./"></iframe>
 <script>
-  var q = location.search || '', h = location.hash || '';
-  if (q || h) document.getElementById('f').src = './' + q + h;
+  var sp = new URLSearchParams(location.search);
+  var y = parseInt(sp.get('y') || '0', 10);
+  sp.delete('y');
+  var q = sp.toString();
+  var f = document.getElementById('f');
+  f.src = './' + (q ? '?' + q : '') + (location.hash || '');
+  if (y) setTimeout(function(){ try { f.contentWindow.scrollTo(0, y); } catch (e) {} }, 1800);
 </script>
 </body></html>
