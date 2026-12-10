@@ -395,7 +395,7 @@ const RESORTS = [
     official:'https://www.elysian.co.kr/about-gangchon/ski',
     sched:[
       {k:'주간', s:'09:00', e:'17:00'},
-      {k:'정설', s:'17:00', e:'18:30', off:[['2026-12-10',null]], why:'CLOSE'},
+      {k:'정설', text:'정설시간'},
       {k:'야간', s:'18:30', e:'22:00', off:[['2026-12-10',null]], why:'CLOSE'},
       {k:'심야', s:'22:00', e:'24:00', off:[['2026-12-10',null]], why:'CLOSE'},
       {k:'백야', s:'00:00', e:'03:00', off:[['2026-12-10',null]], why:'CLOSE'}
@@ -891,7 +891,7 @@ function paint(){
   let mode = 'off', label = '운영 종료', key = '';
   const pre = !!(st.closed && r.closed && r.closed.pre);
   if (st.closed){ mode = pre ? 'pre' : 'shut'; label = pre ? '오늘 개장 전' : '오늘 휴장'; }
-  else if (st.running){ mode = 'live'; label = '지금 ' + st.running + ' 운영 중'; key = BK[st.running] || ''; }
+  else if (st.running){ mode = 'live'; label = (st.running === '정설') ? '지금 정설시간' : '지금 ' + st.running + ' 운영 중'; key = BK[st.running] || ''; }
   else if (st.next){ mode = 'soon'; label = '운영 전 · ' + st.next.time + ' ' + st.next.k + ' 시작'; key = BK[st.next.k] || ''; }
   $st.dataset.s = mode;
   $st.dataset.k = key;
