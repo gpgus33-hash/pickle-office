@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>스키장 실시간 CCTV</title>
-<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·비발디파크·휘닉스·곤지암·오투·무주, 주요 11개 스키장 슬로프 실시간 영상.">
+<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주, 주요 10개 스키장 슬로프 실시간 영상과 26/27 시즌 운영시간·정설시간·최근 공지.">
 <style>
   :root{
     --bg:#F7F5F2;
@@ -14,6 +14,7 @@
     --ink:#1C1B19;
     --ink-2:#4A4640;
     --muted:#8A857E;
+    --soft:#F1EEE9;
     --r:14px;
   }
   *{box-sizing:border-box}
@@ -29,179 +30,117 @@
 
   /* header */
   header{padding:44px 0 0}
-  h1{
-    margin:0;
-    font-size:19px;
-    font-weight:600;
-    letter-spacing:-0.02em;
-  }
-  header p{
-    margin:6px 0 0;
-    font-size:13px;
-    color:var(--muted);
-    line-height:1.6;
-  }
+  h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-0.02em}
+  header p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
 
-  /* resort selector */
+  /* resort selector: every resort visible, no horizontal scroll */
   .resorts{
-    display:flex;
-    gap:22px;
-    margin-top:22px;
-    padding-bottom:0;
-    border-bottom:1px solid var(--line);
-    overflow-x:auto;
-    scrollbar-width:none;
-    -webkit-overflow-scrolling:touch;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:8px;
+    margin-top:24px;
   }
-  .resorts::-webkit-scrollbar{display:none}
   .resorts button{
-    flex:0 0 auto;
     appearance:none;
-    background:none;
-    border:0;
-    border-bottom:1px solid transparent;
-    margin-bottom:-1px;
-    padding:0 0 11px;
+    width:100%;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:11px;
+    padding:11px 6px;
     font:inherit;
-    font-size:13.5px;
-    color:var(--muted);
+    font-size:13px;
+    line-height:1.25;
+    color:var(--ink-2);
     cursor:pointer;
     white-space:nowrap;
-    transition:color .15s, border-color .15s;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    transition:background .15s,border-color .15s,color .15s;
   }
-  .resorts button:hover{color:var(--ink-2)}
-  .resorts button.on{color:var(--ink);border-bottom-color:var(--ink)}
-  .resorts button .dot{
-    display:inline-block;width:5px;height:5px;border-radius:50%;
-    background:var(--line-2);margin-left:6px;vertical-align:1px;
-  }
-  .resorts button .dot.live{background:var(--ink)}
+  .resorts button:hover{border-color:var(--line-2);color:var(--ink)}
+  .resorts button.on{background:var(--ink);border-color:var(--ink);color:#FFF}
+  .resorts button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
   /* resort head */
-  .rhead{
-    display:flex;align-items:baseline;justify-content:space-between;
-    gap:16px;margin:26px 0 12px;
-  }
+  .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:28px 0 12px}
   .rname{font-size:16px;font-weight:600;letter-spacing:-0.02em}
   .rmeta{font-size:12.5px;color:var(--muted);font-weight:400;margin-left:9px}
-  .rlink{
-    flex:0 0 auto;font-size:12px;color:var(--muted);text-decoration:none;
-    border-bottom:1px solid var(--line-2);padding-bottom:1px;margin-left:auto;
-  }
+  .rlink{flex:0 0 auto;font-size:12px;color:var(--muted);text-decoration:none;
+    border-bottom:1px solid var(--line-2);padding-bottom:1px;margin-left:auto}
   .rlink:hover{color:var(--ink)}
 
   /* stage */
-  .stage{
-    position:relative;
-    width:100%;
-    aspect-ratio:16/9;
-    background:#0E0E0D;
-    border-radius:var(--r);
-    overflow:hidden;
-    isolation:isolate;
-  }
-  .stage video,.stage iframe{
-    position:absolute;inset:0;
-    width:100%;height:100%;
-    display:block;border:0;background:#0E0E0D;
-  }
+  .stage{position:relative;width:100%;aspect-ratio:16/9;background:#0E0E0D;border-radius:var(--r);overflow:hidden;isolation:isolate}
+  .stage video,.stage iframe{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;background:#0E0E0D}
   .stage video{object-fit:contain}
-
-  .overlay{
-    position:absolute;inset:0;z-index:3;
-    display:none;
-    place-items:center;
-    padding:26px;
-    text-align:center;
-    background:#0E0E0D;
-    color:#E9E6E1;
-  }
+  .overlay{position:absolute;inset:0;z-index:3;display:none;place-items:center;padding:26px;text-align:center;
+    background:#0E0E0D;color:#E9E6E1}
   .overlay.show{display:grid}
   .overlay p{margin:0;font-size:13px;line-height:1.75;color:#C9C4BC}
   .overlay strong{display:block;font-size:14px;font-weight:500;color:#F2EFEA;margin-bottom:7px}
-  .overlay button{
-    margin-top:16px;
-    appearance:none;
-    background:transparent;
-    border:1px solid #4A4640;
-    color:#E9E6E1;
-    font:inherit;font-size:12.5px;
-    padding:8px 16px;border-radius:999px;cursor:pointer;
-  }
+  .overlay button{margin-top:16px;appearance:none;background:transparent;border:1px solid #4A4640;color:#E9E6E1;
+    font:inherit;font-size:12.5px;padding:8px 16px;border-radius:999px;cursor:pointer}
   .overlay button:hover{border-color:#8A857E}
   .overlay a{color:#E9E6E1;text-decoration:none;border-bottom:1px solid #4A4640;padding-bottom:1px}
 
   /* camera chips */
   .cams{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .cams button{
-    appearance:none;
-    background:var(--surface);
-    border:1px solid var(--line);
-    color:var(--ink-2);
-    font:inherit;font-size:12.5px;
-    padding:8px 13px;
-    border-radius:999px;
-    cursor:pointer;
-    transition:background .15s,border-color .15s,color .15s;
-  }
+  .cams button{appearance:none;background:var(--surface);border:1px solid var(--line);color:var(--ink-2);
+    font:inherit;font-size:12.5px;padding:8px 13px;border-radius:999px;cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s}
   .cams button:hover{border-color:var(--line-2);color:var(--ink)}
   .cams button.on{background:var(--ink);border-color:var(--ink);color:#FFF}
 
-  /* inline note (official webcam embed) */
-  .note{
-    display:flex;align-items:center;justify-content:space-between;gap:14px;
-    margin-top:12px;padding:11px 14px;
-    background:var(--surface);border:1px solid var(--line);border-radius:10px;
-  }
-  .note p{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted)}
-  .note a{flex:0 0 auto;font-size:12.5px;color:var(--ink);text-decoration:none;
-    border-bottom:1px solid var(--line-2);padding-bottom:1px}
-  .note a:hover{border-bottom-color:var(--ink)}
-  @media (max-width:560px){ .note{flex-direction:column;align-items:flex-start;gap:8px} }
+  /* hours + notices */
+  .info{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:17px 18px 14px}
+  .card h4{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+  .status{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);
+    background:var(--soft);border-radius:999px;padding:5px 10px;margin:0 0 12px}
+  .status i{width:5px;height:5px;border-radius:50%;background:var(--ink);flex:0 0 auto}
+  .hours{list-style:none;margin:0;padding:0}
+  .hours li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .hours li:last-child{border-bottom:0;padding-bottom:2px}
+  .hours .k{color:var(--ink-2)}
+  .hours .v{font-weight:500;font-variant-numeric:tabular-nums;text-align:right}
+  .hours .v.off{color:var(--muted);font-weight:400}
+  .hnote{margin:11px 0 0;font-size:11.5px;line-height:1.65;color:var(--muted)}
+  .hsrc{display:inline-block;margin-top:7px;font-size:11.5px;color:var(--muted);text-decoration:none;
+    border-bottom:1px solid var(--line-2)}
+  .hsrc:hover{color:var(--ink)}
 
-  /* blocked resort */
-  .quiet{
-    margin-top:12px;
-    background:var(--surface);
-    border:1px solid var(--line);
-    border-radius:var(--r);
-    padding:30px 26px;
-    text-align:center;
-  }
-  .quiet p{
-    margin:0 auto;max-width:440px;
-    font-size:13px;line-height:1.8;color:var(--ink-2);
-  }
-  .quiet .why{color:var(--muted);font-size:12.5px;margin-top:8px}
-  .quiet a{
-    display:inline-block;margin-top:18px;
-    font-size:13px;color:var(--ink);text-decoration:none;
-    border-bottom:1px solid var(--line-2);padding-bottom:2px;
-  }
-  .quiet a:hover{border-bottom-color:var(--ink)}
+  .notices{list-style:none;margin:0;padding:0}
+  .notices li{padding:8px 0;border-bottom:1px solid var(--line)}
+  .notices li:first-child{padding-top:0}
+  .notices a{display:block;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.45;
+    overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .notices a:hover{text-decoration:underline}
+  .nd{display:block;margin-top:3px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .nall{display:inline-block;margin-top:11px;font-size:11.5px;color:var(--muted);text-decoration:none;
+    border-bottom:1px solid var(--line-2)}
+  .nall:hover{color:var(--ink)}
+  .nempty{font-size:12.5px;color:var(--muted);margin:0}
 
-  footer{
-    margin:52px 0 64px;
-    padding-top:18px;
-    border-top:1px solid var(--line);
-    font-size:12px;
-    line-height:1.9;
-    color:var(--muted);
-  }
+  footer{margin:52px 0 64px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:12px;line-height:1.9;color:var(--muted)}
   footer p{margin:0}
   footer p + p{margin-top:4px}
 
+  @media (max-width:700px){
+    .info{grid-template-columns:1fr}
+  }
   @media (max-width:560px){
     header{padding-top:34px}
     h1{font-size:18px}
-    .resorts{gap:18px}
+    .resorts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:20px}
+    .resorts button{padding:11px 8px;font-size:12.5px}
     .rhead{margin-top:22px;flex-wrap:wrap}
     .rname{font-size:15px}
     .rmeta{font-size:12px}
-    .x6{display:none}
     .cams{gap:6px}
     .cams button{padding:7px 12px;font-size:12px}
-    .quiet{padding:26px 20px}
+    .card{padding:15px 15px 12px}
   }
 </style>
 </head>
@@ -209,7 +148,7 @@
 <div class="wrap">
   <header>
     <h1>스키장 실시간 CCTV</h1>
-    <p>주요 11개 스키장 슬로프 영상</p>
+    <p>주요 10개 스키장 슬로프 영상 · 26/27 시즌 운영시간 · 정설시간 · 최근 공지</p>
   </header>
 
   <nav class="resorts" id="resorts" aria-label="스키장 선택"></nav>
@@ -217,13 +156,13 @@
   <section aria-live="polite">
     <div class="rhead" id="rhead"></div>
     <div class="stage" id="stage"></div>
-    <div id="panel"></div>
     <div class="cams" id="cams"></div>
+    <div class="info" id="info"></div>
   </section>
 
   <footer>
     <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다. 무주·하이원·오투는 중계 서버를 거쳐 재생됩니다.</p>
-    <p>야간에는 조명이 꺼져 화면이 어두울 수 있고, 리조트 점검 중에는 잠시 끊길 수 있습니다.</p>
+    <p>운영시간·정설시간은 각 리조트 공식 안내 기준이며, 기상과 현장 상황에 따라 바뀔 수 있습니다. 방문 전 공식 공지를 확인하세요.</p>
   </footer>
 </div>
 
@@ -232,11 +171,31 @@
 /* 일반 HTTP로만 송출되는 리조트 영상을 HTTPS 페이지에서 재생하기 위한 중계 서버 */
 const PROXY = 'https://ski-cctv-proxy.vercel.app';
 function proxyUrl(u){ return PROXY + '/api/hls?u=' + encodeURIComponent(u); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+}
 
+/*
+ * 26/27 시즌 운영시간은 각 리조트 공식 홈페이지·공지에서 확인한 값입니다.
+ * noticeAsOf: 공지 목록을 마지막으로 확인한 날짜.
+ */
 const RESORTS = [
   {
-    id:'yongpyong', name:'모나용평', region:'강원 평창', x6:true,
+    id:'yongpyong', name:'모나용평', region:'강원 평창',
     official:'https://www.yongpyong.co.kr/kor/guide/realTimeNews/ypResortWebcam.do',
+    hours:[['주간','08:30 ~ 16:30'],['정설','16:30 ~ 18:00'],['야간','18:00 ~ 22:00'],['심야','미운영']],
+    hoursNote:'정설 시간에는 리프트 이용 불가 · 이용 시간이 정설과 겹치면 1시간 30분 자동 연장',
+    hoursSrc:'https://yongpyong.co.kr/kor/skiNboard/utilizationFee/rentCharge.do',
+    noticeAll:'https://www.yongpyong.co.kr/kor/guide/notice/list.do',
+    notices:[
+      ['2026 카운트다운 & 2027 발왕산 해맞이','2026-12-10','https://yongpyong.co.kr/kor/guide/notice/read.do?noticeId=1724'],
+      ['★모나용평이 준비한 Happy Christmas!','2026-12-09','https://yongpyong.co.kr/kor/guide/notice/read.do?noticeId=1723'],
+      ['스키협회 관련 우대카드 발급안내','2026-12-07','https://yongpyong.co.kr/kor/guide/notice/read.do?noticeId=1722'],
+      ['이나트 임시 휴장 안내 (12/6~)','2026-12-07','https://yongpyong.co.kr/kor/guide/notice/read.do?noticeId=1721'],
+      ['모나용평 스키장 야간 운영 일시 중단 안내 (12/6~12/10)','2026-12-04','https://yongpyong.co.kr/kor/guide/notice/read.do?noticeId=1720']
+    ],
     cams:[
       {n:'베이스전경 · 레드', u:'https://live.yongpyong.co.kr/cam08/index.m3u8'},
       {n:'핑크 슬로프',      u:'https://live.yongpyong.co.kr/cam10/index.m3u8'},
@@ -248,8 +207,20 @@ const RESORTS = [
     ]
   },
   {
-    id:'high1', name:'하이원리조트', region:'강원 정선', x6:true,
-    official:'https://www.high1.com/webcam/pop_webcam.do?ch=5',
+    id:'high1', name:'하이원리조트', region:'강원 정선',
+    official:'https://www.high1.com/ski/index.do',
+    hours:[['주간','09:00 ~ 16:00'],['정설','16:00 ~ 18:00'],['야간','18:00 ~ 22:00'],['심야','미운영']],
+    hoursNote:'26/27 시즌 눈썰매장 미운영 · 슬로프 운영은 당일 슬로프 현황 확인',
+    status:'12/10 기준 · 야간 슬로프 미개장',
+    hoursSrc:'https://www.high1.com/www/contents.do?key=1806',
+    noticeAll:'https://www.high1.com/ski/selectBbsNttList.do?bbsNo=85&key=756',
+    notices:[
+      ['스키장 슬로프 운영변경 안내','2026-12-07','https://www.high1.com/ski/selectBbsNttView.do?key=756&bbsNo=85&nttNo=163445'],
+      ['2026/27 겨울 시즌 하이원 스키장 슬로프 오픈 안내','2026-11-26','https://www.high1.com/ski/selectBbsNttView.do?key=756&bbsNo=85&nttNo=163273'],
+      ['하이원 스키학교 강습 예약 안내','2026-11-24','https://www.high1.com/ski/selectBbsNttView.do?key=756&bbsNo=85&nttNo=163242'],
+      ['2026/27 동계시즌 하이원 스키장 개장 안내','2026-11-18','https://www.high1.com/ski/selectBbsNttView.do?key=756&bbsNo=85&nttNo=163145'],
+      ['26/27 동계시즌 스키장 경로우대 혜택 변경 안내','2026-11-11','https://www.high1.com/ski/selectBbsNttView.do?key=756&bbsNo=85&nttNo=163074']
+    ],
     proxy:true,
     cams:[
       {n:'하이원탑 · 제우스1',          u:'http://59.30.12.195:1935/live/_definst_/ch1.stream/playlist.m3u8'},
@@ -273,8 +244,18 @@ const RESORTS = [
     ]
   },
   {
-    id:'jisan', name:'지산포레스트', region:'경기 이천', x6:true,
-    official:'https://www.jisanresort.co.kr/m/ski/slopes/webcam.asp',
+    id:'jisan', name:'지산포레스트', region:'경기 이천',
+    official:'https://www.jisanresort.co.kr/w2/ski/',
+    hours:[['새벽','07:00 ~ 09:00 (토·일)'],['주간','09:00 ~ 17:00'],['정설','17:00 ~ 18:30'],['야간','18:30 ~ 24:00'],['심야','24:00 ~ 02:00']],
+    hoursNote:'새벽은 토·일만 · 심야는 2월 공지 시까지 계속 운영',
+    hoursSrc:'https://www.jisanresort.co.kr/w2/ski/slopes/schedule.asp',
+    noticeAll:'https://www.jisanresort.co.kr/w/event/notice.asp?schGubun=ski',
+    notices:[
+      ['26/27시즌 개인보관함(락카) 판매 안내','2026-11-16','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=566'],
+      ['26/27 스키시즌권 온라인판매 안내','2026-11-10','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=565'],
+      ['26/27 얼리버드 리프트권 오픈 안내','2026-11-05','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=564'],
+      ['X6+ 시즌패스 증빙서류 발급 안내','2026-10-07','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=561']
+    ],
     embed:'https://ant.livecity.co.kr:5443/jisancam/play.html?id=',
     cams:[
       {n:'레몬 탑승장',        u:'jisan1'},
@@ -285,8 +266,18 @@ const RESORTS = [
     ]
   },
   {
-    id:'welli', name:'웰리힐리파크', region:'강원 횡성', x6:true,
-    official:'https://www.wellihillipark.com/',
+    id:'welli', name:'웰리힐리파크', region:'강원 횡성',
+    official:'https://www.wellihillipark.com/snowpark',
+    hours:[['주간','09:00 ~ 16:30'],['정설','16:30 ~ 18:30'],['야간','18:30 ~ 22:00'],['심야','22:00 ~ 24:00']],
+    hoursNote:'12/31은 23:30까지 · 주중 야간(일~목) 정상·S1·S2 슬로프는 21:00까지',
+    status:'12/6~12/13 주간만 운영',
+    hoursSrc:'https://www.wellihillipark.com/snowpark/ski-school/schedule/operation',
+    noticeAll:'https://www.wellihillipark.com/home/customer/notice',
+    notices:[
+      ['겨울시즌 스키하우스 운영시간 안내','2026-12-09','https://www.wellihillipark.com/home/customer/notice/detail?seq=933'],
+      ['스노우파크 운영 안내','2026-12-09','https://www.wellihillipark.com/home/customer/notice/detail?seq=934'],
+      ['스노우파크 운영일정 안내 (12/7~)','2026-12-07','https://www.wellihillipark.com/home/customer/notice']
+    ],
     cams:[
       {n:'알파 슬로프',     u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam02.stream/playlist.m3u8'},
       {n:'베이스',          u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam03.stream/playlist.m3u8'},
@@ -297,8 +288,18 @@ const RESORTS = [
     ]
   },
   {
-    id:'elysian', name:'엘리시안 강촌', region:'강원 춘천', x6:true,
+    id:'elysian', name:'엘리시안 강촌', region:'강원 춘천',
     official:'https://www.elysian.co.kr/about-gangchon/ski',
+    hours:[['주간','09:00 ~ 17:00'],['정설','17:00 ~ 18:30'],['야간','18:30 ~ 22:00'],['심야','22:00 ~ 24:00'],['백야','00:00 ~ 03:00']],
+    hoursNote:'오늘(12/10)은 주간만 운영 · 야간·심야·백야는 슬로프 현황 CLOSE',
+    status:'12/10 기준 · 야간·심야 미운영',
+    hoursSrc:'https://www.elysian.co.kr/about-gangchon/ski',
+    noticeAll:'https://elysian.co.kr/customer-notice',
+    notices:[
+      ['슬로프 이용 유의 안내','2026-12-07','https://elysian.co.kr/customer-notice-details/12867'],
+      ['수도권 스키버스 운영 안내','2026-12-04','https://elysian.co.kr/customer-notice-details/12866'],
+      ['26/27 동계시즌 스키장 오픈 안내','2026-11-25','https://elysian.co.kr/customer-notice-details/12846']
+    ],
     cams:[
       {n:'챌린지하우스 광장', u:'https://webcam01.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'},
       {n:'래빗 슬로프',       u:'https://webcam04.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'},
@@ -311,19 +312,35 @@ const RESORTS = [
     ]
   },
   {
-    id:'alpensia', name:'알펜시아리조트', region:'강원 평창', x6:true,
-    official:'https://www.alpensia.com/guide/web-cam.do',
+    id:'alpensia', name:'알펜시아리조트', region:'강원 평창',
+    official:'https://www.alpensia.com/ski/use-cost-lift.do',
+    hours:[['주간','09:00 ~ 17:00'],['정설','17:00 ~ 18:30'],['야간','18:30 ~ 21:30'],['심야','미운영']],
+    hoursNote:'야간 운영 12/19~2/13 · 주간 운영 개장~12/18, 2/14~3/7',
+    status:'12/10 재개장 (임시 휴장 종료)',
+    hoursSrc:'https://www.alpensia.com/guide/total-use-cost-ski.do',
+    noticeAll:'https://www.alpensia.com/customer/notice/selectBoardList.do',
+    notices:[
+      ['[공지] 26/27 동계시즌 스키장 재개장 및 눈썰매장 정상 운영 안내','2026-12-10','https://www.alpensia.com/customer/notice/selectBoardArticle.do?bbsId=BBSMSTR_000000000072&nttId=10772'],
+      ['[공지] 스키장 임시 휴장 안내','2026-12-07','https://www.alpensia.com/customer/notice/selectBoardArticle.do?bbsId=BBSMSTR_000000000072&nttId=10762'],
+      ['[공지]26/27 동계시즌 스키장 운영 일정 안내','2026-11-27','https://www.alpensia.com/customer/notice/selectBoardArticle.do?bbsId=BBSMSTR_000000000072&nttId=10734']
+    ],
     yt:'kE62d_yM-t8',
     cams:[{n:'슬로프 · 베이스 4분할', u:'kE62d_yM-t8'}]
   },
   {
-    id:'vivaldi', name:'비발디파크', region:'강원 홍천', x6:false,
-    official:'https://www.sonohotelsresorts.com/skiboard/status',
-    blocked:'공식 온라인캠은 리조트 전용 암호화 플레이어(Wesp SDK)로만 재생됩니다. 공홈 캠 페이지를 이 페이지 안에 넣으면 카메라 화면 대신 공홈의 다른 페이지(MICE·멤버십)로 넘어가서, 공홈으로 바로 연결합니다.'
-  },
-  {
-    id:'phoenix', name:'휘닉스 스노우파크', region:'강원 평창', x6:false,
+    id:'phoenix', name:'휘닉스 스노우파크', region:'강원 평창',
     official:'https://phoenixhnr.co.kr/page/pyeongchang/guide/operation/sketchMovie',
+    hours:[['주간','09:00 ~ 16:00'],['정설','16:00 ~ 18:00'],['야간','18:00 ~ 22:00'],['심야','22:00 ~ 23:40']],
+    hoursNote:'심야는 12/25~ 예정, 금·토만 (12/31 미운영)',
+    status:'12/6~12/10 주간만 운영',
+    hoursSrc:'https://phoenixhnr.co.kr/page/customer/notice/14515',
+    noticeAll:'https://phoenixhnr.co.kr/page/customer/notice',
+    notices:[
+      ['휘닉스 스노우파크 슬로프/리프트 운영 변경 안내(12/5~12/10)','2026-12-05','https://phoenixhnr.co.kr/page/customer/notice/14516'],
+      ['26/27 휘닉스 스노우 파크 운영 시간 및 슬로프/리프트 운영 안내','2026-11-26','https://phoenixhnr.co.kr/page/customer/notice/14515'],
+      ['26/27 시즌 패스 락카 상세 배치도 안내','2026-11-16','https://phoenixhnr.co.kr/page/customer/notice/14513'],
+      ['휘닉스 스노우 파크 26/27 시즌 오픈일 안내','2026-11-13','https://phoenixhnr.co.kr/page/customer/notice/14512']
+    ],
     cams:[
       {n:'베이스',            u:'https://streaming.phoenixhnr.co.kr/hls/bc_02_01.m3u8'},
       {n:'스노우 빌리지',     u:'https://streaming.phoenixhnr.co.kr/hls/yh_01_01.m3u8'},
@@ -335,8 +352,20 @@ const RESORTS = [
     ]
   },
   {
-    id:'konjiam', name:'곤지암리조트', region:'경기 광주', x6:false,
-    official:'https://m.konjiamresort.co.kr/ski/skiLveCam.dev',
+    id:'konjiam', name:'곤지암리조트', region:'경기 광주',
+    official:'https://m.konjiamresort.co.kr/ski/skiGuide.dev',
+    hours:[['주간','09:00 ~ 18:00'],['정설','18:00 ~ 19:00'],['야간','19:00 ~ 02:00'],['심야','야간에 포함']],
+    hoursNote:'공식 안내 리프트·슬로프 09:00~다음날 02:00 · 성수기 얼리모닝 주말 07:00·주중 08:00',
+    status:'26/27 개장 준비 중 (12/10 공지)',
+    hoursSrc:'https://m.konjiamresort.co.kr/ski/skiInfo.dev',
+    noticeAll:'https://m.konjiamresort.co.kr/contact/notice.dev',
+    notices:[
+      ['[스키] 곤지암리조트 스키장 운영 준비 현황 안내','2026-12-09','https://m.konjiamresort.co.kr/contact/noticeView.dev?idx=1724'],
+      ['[스키] 26/27 시즌권 및 시즌 락커 등록 안내','2026-11-13','https://m.konjiamresort.co.kr/contact/noticeView.dev?idx=1719'],
+      ['[스키] 스키&눈썰매장 객실 투숙객 우대 혜택','2026-11-11','https://m.konjiamresort.co.kr/contact/noticeView.dev?idx=1718'],
+      ['[스키] 스키&눈썰매장 단체 전용 우대 혜택','2026-11-10','https://m.konjiamresort.co.kr/contact/noticeView.dev?idx=1717'],
+      ['[안내] 슬로프 제설 작업 안내','2026-11-05','https://m.konjiamresort.co.kr/contact/noticeView.dev?idx=1714']
+    ],
     cams:[
       {n:'정상 휴게소',        u:'https://video.fpkorea.com/konjiam/cam01.stream/playlist.m3u8'},
       {n:'정상부 슬로프',      u:'https://video.fpkorea.com/konjiam/cam02.stream/playlist.m3u8'},
@@ -346,8 +375,18 @@ const RESORTS = [
     ]
   },
   {
-    id:'o2', name:'오투리조트', region:'강원 태백', x6:false,
+    id:'o2', name:'오투리조트', region:'강원 태백',
     official:'https://www.o2resort.com/GDE/webcam.jsp',
+    hours:[['주간','09:00 ~ 16:30'],['정설','16:30 ~ 18:00'],['야간','18:00 ~ 21:30'],['심야','미운영']],
+    hoursNote:'야간은 금·토·공휴일 전일만 운영',
+    hoursSrc:'https://www.o2resort.com/GDE/totalPrice_skiLift.jsp',
+    noticeAll:'https://www.o2resort.com/news/list.xhtml?division=0004',
+    notices:[
+      ['2627시즌 야간개장 안내','2026-12-08','https://www.o2resort.com/news/show.xhtml?seq=6271&page=1&limit=10&param1=title&param2=&division=0004'],
+      ['오투리조트 해돋이 명소 객실판매','2026-12-02','https://www.o2resort.com/news/show.xhtml?seq=6323&page=1&limit=10&param1=title&param2=&division=0004'],
+      ['장기투숙 우대프로모션(30박 이상)','2026-11-18','https://www.o2resort.com/news/show.xhtml?seq=6322&page=1&limit=10&param1=title&param2=&division=0004'],
+      ['26/27 시즌 오투리조트 시즌권 정상 판매','2026-10-26','https://www.o2resort.com/news/show.xhtml?seq=6317&page=1&limit=10&param1=title&param2=&division=0004']
+    ],
     proxy:true,
     cams:[
       {n:'스키하우스',   u:'http://118.46.149.144:8080/ramdisk/cam0.m3u8'},
@@ -361,8 +400,20 @@ const RESORTS = [
     ]
   },
   {
-    id:'muju', name:'무주덕유산리조트', region:'전북 무주', x6:false,
+    id:'muju', name:'무주덕유산리조트', region:'전북 무주',
     official:'https://www.mdysresort.com/guide/webcam_popup_jh.asp?cam_num=07',
+    hours:[['새벽','07:00 ~ 09:00'],['주간','09:00 ~ 16:00'],['정설','16:00 ~ 18:00'],['야간','18:00 ~ 22:00'],['자정','22:00 ~ 24:00']],
+    hoursNote:'야간은 12/3부터 휴장 · 기상 악화로 12/6부터 스키장 휴장',
+    status:'스키장 휴장 중 (12/6~)',
+    hoursSrc:'https://www.mdysresort.com/convert_main_slope_221207.asp',
+    noticeAll:'https://www.mdysresort.com/guide/notice_list.asp',
+    notices:[
+      ['스키장 휴장 안내','2026-12-06','https://www.mdysresort.com/guide/notice_con.asp?idx=2595&iPage=1&keyfield=&key='],
+      ['헬멧 착용 의무화 안내','2026-12-04','https://www.mdysresort.com/guide/notice_con.asp?idx=2594&iPage=1&keyfield=&key='],
+      ['야간 휴장 안내','2026-12-03','https://www.mdysresort.com/guide/notice_con.asp?idx=2593&iPage=1&keyfield=&key='],
+      ['26/27시즌 레이싱 스쿨 안내','2026-12-02','https://www.mdysresort.com/guide/notice_con.asp?idx=2592&iPage=1&keyfield=&key='],
+      ['26/27 시즌권 수령 방법 및 인증 방법 안내','2026-12-02','https://www.mdysresort.com/guide/notice_con.asp?idx=2591&iPage=1&keyfield=&key=']
+    ],
     muju:true,
     cams:[
       {n:'설천봉 정상',           cam:'07'},
@@ -383,30 +434,34 @@ const RESORTS = [
 const $resorts = document.getElementById('resorts');
 const $rhead   = document.getElementById('rhead');
 const $stage   = document.getElementById('stage');
-const $panel   = document.getElementById('panel');
 const $cams    = document.getElementById('cams');
+const $info    = document.getElementById('info');
 
-let current = null;      // resort id
+let current = null;
 let camIndex = 0;
 let hls = null;
+const noticeCache = new Map();
 
-function playable(r){ return !!(r.cams || r.frame); }
-
-/* ---------- resort bar ---------- */
+/* ---------- resort grid ---------- */
 function renderResorts(){
   $resorts.innerHTML = '';
   RESORTS.forEach(r => {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.id = r.id;
-    b.innerHTML = r.name + '<span class="dot' + (playable(r) ? ' live' : '') + '"></span>';
+    b.textContent = r.name;
+    b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', () => select(r.id));
     $resorts.appendChild(b);
   });
 }
 
 function markResorts(){
-  [...$resorts.children].forEach(b => b.classList.toggle('on', b.dataset.id === current));
+  [...$resorts.children].forEach(b => {
+    const on = b.dataset.id === current;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 
 /* ---------- stage ---------- */
@@ -437,9 +492,9 @@ function playHls(url, label, official){
   const fail = () => {
     $stage.innerHTML = '';
     const d = overlay(
-      '<div><strong>' + label + '</strong>' +
+      '<div><strong>' + esc(label) + '</strong>' +
       '<p>영상을 불러오지 못했습니다.<br>잠시 뒤 다시 시도해 주세요.</p>' +
-      (official ? '<p style="margin-top:10px"><a href="' + official + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' : '') +
+      (official ? '<p style="margin-top:10px"><a href="' + esc(official) + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' : '') +
       '<button type="button" id="retry">다시 연결</button></div>'
     );
     const btn = d.querySelector('#retry');
@@ -479,6 +534,62 @@ function playIframe(src){
   $stage.appendChild(f);
 }
 
+/* ---------- hours + notices ---------- */
+function renderInfo(r){
+  const hours = r.hours.map(([k, v]) => {
+    const off = /미운영/.test(v);
+    return '<li><span class="k">' + esc(k) + '</span>' +
+      '<span class="v' + (off ? ' off' : '') + '">' + esc(v) + '</span></li>';
+  }).join('');
+
+  const status = r.status
+    ? '<p class="status"><i></i>' + esc(r.status) + '</p>'
+    : '';
+
+  $info.innerHTML =
+    '<div class="card">' +
+      '<h4>26/27 운영시간 · 정설시간</h4>' +
+      status +
+      '<ul class="hours">' + hours + '</ul>' +
+      '<p class="hnote">' + esc(r.hoursNote) + '</p>' +
+      '<a class="hsrc" href="' + esc(r.hoursSrc) + '" target="_blank" rel="noopener">공식 안내 보기 ↗</a>' +
+    '</div>' +
+    '<div class="card">' +
+      '<h4>최근 공지사항</h4>' +
+      '<ul class="notices" id="notices"></ul>' +
+      '<a class="nall" href="' + esc(r.noticeAll) + '" target="_blank" rel="noopener">공식 공지사항 전체보기 ↗</a>' +
+    '</div>';
+
+  paintNotices(r, noticeCache.get(r.id) || r.notices.map(n => ({title:n[0], date:n[1], url:n[2]})));
+  loadNotices(r);
+}
+
+function paintNotices(r, items){
+  const ul = document.getElementById('notices');
+  if (!ul) return;
+  if (!items || !items.length){
+    ul.outerHTML = '<p class="nempty" id="notices">새 공지는 공식 공지사항에서 확인해 주세요.</p>';
+    return;
+  }
+  ul.innerHTML = items.slice(0, 5).map(it =>
+    '<li><a href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.title) + '</a>' +
+    (it.date ? '<span class="nd">' + esc(it.date) + '</span>' : '') + '</li>'
+  ).join('');
+}
+
+/* 최신 공지를 중계 서버에서 받아 옵니다. 실패하면 내장된 목록을 그대로 둡니다. */
+function loadNotices(r){
+  if (noticeCache.has(r.id)) return;
+  fetch(PROXY + '/api/notices?resort=' + encodeURIComponent(r.id))
+    .then(res => res.ok ? res.json() : null)
+    .then(j => {
+      if (!j || !j.ok || !Array.isArray(j.items) || !j.items.length) return;
+      noticeCache.set(r.id, j.items);
+      if (current === r.id) paintNotices(r, j.items);
+    })
+    .catch(() => {});
+}
+
 /* ---------- resort view ---------- */
 function select(id){
   current = id;
@@ -486,51 +597,36 @@ function select(id){
   markResorts();
 
   const r = RESORTS.find(x => x.id === id);
+  if (!r) return;
 
-  // head
   $rhead.innerHTML =
-    '<div><span class="rname">' + r.name + '</span>' +
-    '<span class="rmeta">' + r.region + (r.x6 ? '<span class="x6"> · X6+ 시즌패스</span>' : '') + '</span></div>' +
-    '<a class="rlink" href="' + r.official + '" target="_blank" rel="noopener">공식 페이지</a>';
+    '<div><span class="rname">' + esc(r.name) + '</span>' +
+    '<span class="rmeta">' + esc(r.region) + '</span></div>' +
+    '<a class="rlink" href="' + esc(r.official) + '" target="_blank" rel="noopener">공식 페이지</a>';
 
-  // cams
   $cams.innerHTML = '';
-
-  if (r.frame){
-    $stage.hidden = false;
-    playIframe(r.frame);
-    $panel.innerHTML = '<div class="note"><p>' + r.note + '</p>' +
-      '<a href="' + r.official + '" target="_blank" rel="noopener">공홈에서 열기 ↗</a></div>';
-    return;
-  }
-
-  if (!playable(r)){
-    clearStage();
-    $stage.hidden = true;
-    $panel.innerHTML = '<div class="quiet">' +
-      '<p>이 리조트의 실시간 영상은 이 페이지에서 재생되지 않습니다.</p>' +
-      '<p class="why">' + r.blocked + '</p>' +
-      '<a href="' + r.official + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></div>';
-    return;
-  }
-
-  $panel.innerHTML = '';
   $stage.hidden = false;
 
   r.cams.forEach((c, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = c.n;
+    b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
     b.addEventListener('click', () => { camIndex = i; markCams(); playCam(r, i); });
     $cams.appendChild(b);
   });
 
   markCams();
   playCam(r, 0);
+  renderInfo(r);
 }
 
 function markCams(){
-  [...$cams.children].forEach((b, i) => b.classList.toggle('on', i === camIndex));
+  [...$cams.children].forEach((b, i) => {
+    const on = i === camIndex;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 
 function playCam(r, i){
@@ -545,7 +641,7 @@ function playCam(r, i){
   } else if (r.proxy){
     playHls(proxyUrl(c.u), r.name + ' · ' + c.n, r.official);
   } else {
-    playHls(c.u, r.name + ' · ' + c.n);
+    playHls(c.u, r.name + ' · ' + c.n, r.official);
   }
 }
 
@@ -553,7 +649,7 @@ function playCam(r, i){
 function playMuju(r, c){
   clearStage();
   const label = r.name + ' · ' + c.n;
-  overlay('<div><strong>' + label + '</strong><p>영상을 불러오는 중…</p></div>');
+  overlay('<div><strong>' + esc(label) + '</strong><p>영상을 불러오는 중…</p></div>');
   fetch(PROXY + '/api/muju?cam=' + c.cam)
     .then(res => res.json())
     .then(j => {
@@ -562,9 +658,9 @@ function playMuju(r, c){
     })
     .catch(() => {
       clearStage();
-      overlay('<div><strong>' + label + '</strong>' +
+      overlay('<div><strong>' + esc(label) + '</strong>' +
         '<p>영상을 불러오지 못했습니다.<br>잠시 뒤 다시 시도해 주세요.</p>' +
-        '<p style="margin-top:10px"><a href="' + r.official + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' +
+        '<p style="margin-top:10px"><a href="' + esc(r.official) + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' +
         '<button type="button" id="retry">다시 연결</button></div>');
       const btn = $stage.querySelector('#retry');
       if (btn) btn.addEventListener('click', () => playCam(r, camIndex));
@@ -572,14 +668,7 @@ function playMuju(r, c){
 }
 
 renderResorts();
-/* open with the first playable resort */
 select('yongpyong');
-
-/* keep the chosen resort visible in the bar on small screens */
-$resorts.addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (b) b.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
-});
 </script>
 </body>
 </html>
