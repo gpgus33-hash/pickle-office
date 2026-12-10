@@ -147,6 +147,18 @@
   .cams button:hover{border-color:var(--line-2);color:var(--ink)}
   .cams button.on{background:var(--ink);border-color:var(--ink);color:#FFF}
 
+  /* inline note (official webcam embed) */
+  .note{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    margin-top:12px;padding:11px 14px;
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  }
+  .note p{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .note a{flex:0 0 auto;font-size:12.5px;color:var(--ink);text-decoration:none;
+    border-bottom:1px solid var(--line-2);padding-bottom:1px}
+  .note a:hover{border-bottom-color:var(--ink)}
+  @media (max-width:560px){ .note{flex-direction:column;align-items:flex-start;gap:8px} }
+
   /* blocked resort */
   .quiet{
     margin-top:12px;
@@ -210,13 +222,17 @@
   </section>
 
   <footer>
-    <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다.</p>
+    <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다. 무주·하이원·오투는 중계 서버를 거쳐 재생됩니다.</p>
     <p>야간에는 조명이 꺼져 화면이 어두울 수 있고, 리조트 점검 중에는 잠시 끊길 수 있습니다.</p>
   </footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
+/* 일반 HTTP로만 송출되는 리조트 영상을 HTTPS 페이지에서 재생하기 위한 중계 서버 */
+const PROXY = 'https://ski-cctv-proxy.vercel.app';
+function proxyUrl(u){ return PROXY + '/api/hls?u=' + encodeURIComponent(u); }
+
 const RESORTS = [
   {
     id:'yongpyong', name:'모나용평', region:'강원 평창', x6:true,
@@ -233,8 +249,28 @@ const RESORTS = [
   },
   {
     id:'high1', name:'하이원리조트', region:'강원 정선', x6:true,
-    official:'http://www.high1.com/ski/index.do',
-    blocked:'리조트가 영상을 HTTPS가 아닌 일반 HTTP(59.30.12.195:1935)로만 송출하고 있어, 보안 연결(HTTPS) 페이지에서는 브라우저가 재생을 막습니다.'
+    official:'https://www.high1.com/webcam/pop_webcam.do?ch=5',
+    proxy:true,
+    cams:[
+      {n:'하이원탑 · 제우스1',          u:'http://59.30.12.195:1935/live/_definst_/ch1.stream/playlist.m3u8'},
+      {n:'하이원탑 · 헤라2',            u:'http://59.30.12.195:1935/live/_definst_/ch2.stream/playlist.m3u8'},
+      {n:'하이원탑 · 아폴로1',          u:'http://59.30.12.195:1935/live/_definst_/ch3.stream/playlist.m3u8'},
+      {n:'마운틴허브 · 스노우월드',      u:'http://59.30.12.195:1935/live/_definst_/ch4.stream/playlist.m3u8'},
+      {n:'마운틴허브 · 아폴로3',        u:'http://59.30.12.195:1935/live/_definst_/ch5.stream/playlist.m3u8'},
+      {n:'마운틴허브 · 아테나2',        u:'http://59.30.12.195:1935/live/_definst_/ch6.stream/playlist.m3u8'},
+      {n:'마운틴베이스 · 아테나 리프트', u:'http://59.30.12.195:1935/live/_definst_/ch7.stream/playlist.m3u8'},
+      {n:'아테나2 하단',                u:'http://59.30.12.195:1935/live/_definst_/ch8.stream/playlist.m3u8'},
+      {n:'밸리탑 · 빅토리아1',          u:'http://59.30.12.195:1935/live/_definst_/ch9.stream/playlist.m3u8'},
+      {n:'제우스2 합류구간',            u:'http://59.30.12.195:1935/live/_definst_/ch10.stream/playlist.m3u8'},
+      {n:'밸리허브 · 헤라 리프트',      u:'http://59.30.12.195:1935/live/_definst_/ch11.stream/playlist.m3u8'},
+      {n:'밸리허브 · 아폴로3 합류',     u:'http://59.30.12.195:1935/live/_definst_/ch12.stream/playlist.m3u8'},
+      {n:'밸리허브 · 제우스3',          u:'http://59.30.12.195:1935/live/_definst_/ch13.stream/playlist.m3u8'},
+      {n:'제우스3 중단',                u:'http://59.30.12.195:1935/live/_definst_/ch14.stream/playlist.m3u8'},
+      {n:'아폴로4 중단',                u:'http://59.30.12.195:1935/live/_definst_/ch15.stream/playlist.m3u8'},
+      {n:'아폴로 베이스',               u:'http://59.30.12.195:1935/live/_definst_/ch16.stream/playlist.m3u8'},
+      {n:'제우스3 하단',                u:'http://59.30.12.195:1935/live/_definst_/ch17.stream/playlist.m3u8'},
+      {n:'밸리 베이스',                 u:'http://59.30.12.195:1935/live/_definst_/ch18.stream/playlist.m3u8'}
+    ]
   },
   {
     id:'jisan', name:'지산포레스트', region:'경기 이천', x6:true,
@@ -282,8 +318,9 @@ const RESORTS = [
   },
   {
     id:'vivaldi', name:'비발디파크', region:'강원 홍천', x6:false,
-    official:'https://www.sonohotelsresorts.com/',
-    blocked:'공식 온라인캠이 리조트 전용 영상 프로그램(Wesp SDK, 암호화 연결)으로 재생되어 공개 영상 주소가 없습니다.'
+    official:'https://mice.sonohotelsresorts.com/daemyung.vp.utill.09_02_02_01.ds/dmparse.dm?areaType=S',
+    frame:'https://mice.sonohotelsresorts.com/daemyung.vp.utill.09_02_02_01.ds/dmparse.dm?areaType=S',
+    note:'공홈 웹캠 연동 특성상 아이폰 등 일부 모바일 환경에서는 재생이 안 될 수 있어요.'
   },
   {
     id:'phoenix', name:'휘닉스 스노우파크', region:'강원 평창', x6:false,
@@ -312,12 +349,35 @@ const RESORTS = [
   {
     id:'o2', name:'오투리조트', region:'강원 태백', x6:false,
     official:'https://www.o2resort.com/GDE/webcam.jsp',
-    blocked:'리조트가 영상을 일반 HTTP(118.46.149.144:8080)로만 송출하고, 주소마다 만료되는 인증 토큰이 붙어 있어 페이지에 고정할 수 없습니다.'
+    proxy:true,
+    cams:[
+      {n:'스키하우스',   u:'http://118.46.149.144:8080/ramdisk/cam0.m3u8'},
+      {n:'오렌지',       u:'http://118.46.149.144:8080/ramdisk/cam1.m3u8'},
+      {n:'버금마루',     u:'http://118.46.149.144:8080/ramdisk/cam2.m3u8'},
+      {n:'으뜸마루',     u:'http://118.46.149.144:8080/ramdisk/cam3.m3u8'},
+      {n:'글로리2 상단', u:'http://118.46.149.144:8080/ramdisk/cam4.m3u8'},
+      {n:'글로리3 상단', u:'http://118.46.149.144:8080/ramdisk/cam5.m3u8'},
+      {n:'드림2 상단',   u:'http://118.46.149.144:8080/ramdisk/cam6.m3u8'},
+      {n:'글로리3',      u:'http://118.46.149.144:8080/ramdisk/cam7.m3u8'}
+    ]
   },
   {
     id:'muju', name:'무주덕유산리조트', region:'전북 무주', x6:false,
     official:'https://www.mdysresort.com/guide/webcam_popup_jh.asp?cam_num=07',
-    blocked:'리조트가 영상을 일반 HTTP로 송출하며, 주소에 수일마다 만료되는 서명 토큰이 붙어 있습니다. 보안 연결 페이지에서는 재생이 차단됩니다.'
+    muju:true,
+    cams:[
+      {n:'설천봉 정상',           cam:'07'},
+      {n:'설천 상단 슬로프',      cam:'06'},
+      {n:'모차르트 · 미뉴에트',   cam:'08'},
+      {n:'폴카',                  cam:'09'},
+      {n:'실크로드 · 미뉴에트 하단', cam:'10'},
+      {n:'만선봉 정상',           cam:'02'},
+      {n:'하이디하우스',          cam:'03'},
+      {n:'서역기행 · 썬다운',     cam:'04'},
+      {n:'커넥션',                cam:'11'},
+      {n:'설천하우스',            cam:'05'},
+      {n:'만선하우스',            cam:'01'}
+    ]
   }
 ];
 
@@ -331,7 +391,7 @@ let current = null;      // resort id
 let camIndex = 0;
 let hls = null;
 
-function playable(r){ return !!r.cams; }
+function playable(r){ return !!(r.cams || r.frame); }
 
 /* ---------- resort bar ---------- */
 function renderResorts(){
@@ -364,7 +424,7 @@ function overlay(html){
   return d;
 }
 
-function playHls(url, label){
+function playHls(url, label, official){
   clearStage();
   const v = document.createElement('video');
   v.muted = true;
@@ -380,10 +440,11 @@ function playHls(url, label){
     const d = overlay(
       '<div><strong>' + label + '</strong>' +
       '<p>영상을 불러오지 못했습니다.<br>잠시 뒤 다시 시도해 주세요.</p>' +
+      (official ? '<p style="margin-top:10px"><a href="' + official + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' : '') +
       '<button type="button" id="retry">다시 연결</button></div>'
     );
     const btn = d.querySelector('#retry');
-    if (btn) btn.addEventListener('click', () => playHls(url, label));
+    if (btn) btn.addEventListener('click', () => playHls(url, label, official));
   };
 
   const nativeHls = v.canPlayType('application/vnd.apple.mpegurl');
@@ -436,6 +497,14 @@ function select(id){
   // cams
   $cams.innerHTML = '';
 
+  if (r.frame){
+    $stage.hidden = false;
+    playIframe(r.frame);
+    $panel.innerHTML = '<div class="note"><p>' + r.note + '</p>' +
+      '<a href="' + r.official + '" target="_blank" rel="noopener">공홈에서 열기 ↗</a></div>';
+    return;
+  }
+
   if (!playable(r)){
     clearStage();
     $stage.hidden = true;
@@ -472,9 +541,35 @@ function playCam(r, i){
   } else if (r.yt){
     playIframe('https://www.youtube.com/embed/' + r.yt +
       '?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3');
+  } else if (r.muju){
+    playMuju(r, c);
+  } else if (r.proxy){
+    playHls(proxyUrl(c.u), r.name + ' · ' + c.n, r.official);
   } else {
     playHls(c.u, r.name + ' · ' + c.n);
   }
+}
+
+/* 무주: 공홈 팝업에서 받은 최신 서명 URL을 중계 서버에 물어 재생 */
+function playMuju(r, c){
+  clearStage();
+  const label = r.name + ' · ' + c.n;
+  overlay('<div><strong>' + label + '</strong><p>영상을 불러오는 중…</p></div>');
+  fetch(PROXY + '/api/muju?cam=' + c.cam)
+    .then(res => res.json())
+    .then(j => {
+      if (!j || !j.ok) throw new Error('no-playlist');
+      playHls(PROXY + j.playlist, label, r.official);
+    })
+    .catch(() => {
+      clearStage();
+      overlay('<div><strong>' + label + '</strong>' +
+        '<p>영상을 불러오지 못했습니다.<br>잠시 뒤 다시 시도해 주세요.</p>' +
+        '<p style="margin-top:10px"><a href="' + r.official + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' +
+        '<button type="button" id="retry">다시 연결</button></div>');
+      const btn = $stage.querySelector('#retry');
+      if (btn) btn.addEventListener('click', () => playCam(r, camIndex));
+    });
 }
 
 renderResorts();
