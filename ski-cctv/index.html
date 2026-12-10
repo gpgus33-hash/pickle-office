@@ -142,6 +142,26 @@
   .tb.off{background:transparent;border-style:dashed;border-color:#E3DFD9;color:var(--muted)}
   .tb.off b{color:var(--muted);font-weight:500}
 
+  /* 오늘 오픈 슬로프 */
+  .tslopes{margin-top:11px;padding-top:10px;border-top:1px dashed #E3DFD9}
+  .tslopes[hidden]{display:none}
+  .tshead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 7px}
+  .tshead .tt{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#77726B}
+  .tshead .tt b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tshead .tsm{flex:0 0 auto;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .schips{display:flex;flex-wrap:wrap;gap:5px}
+  .sc{display:inline-flex;align-items:center;gap:5px;max-width:100%;
+    font-size:11px;line-height:1.5;letter-spacing:-.01em;white-space:nowrap;
+    padding:3px 8px 3px 7px;border-radius:999px;
+    background:var(--lv-bg,#FCFBF9);border:1px solid var(--lv-bd,var(--line-2));color:var(--lv-ink,var(--ink-2))}
+  .sc i{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--lv-ln,#B9B3AA)}
+  .sc[data-lv="초급"]  {--lv-bg:#EEF4EF;--lv-bd:#D7E3DA;--lv-ink:#2F5A40;--lv-ln:#5F8F6E}
+  .sc[data-lv="초중급"]{--lv-bg:#EDF1F4;--lv-bd:#D6DFE6;--lv-ink:#33505F;--lv-ln:#5C8296}
+  .sc[data-lv="중급"]  {--lv-bg:#ECEEF7;--lv-bd:#D7DBEA;--lv-ink:#2E3760;--lv-ln:#5A679E}
+  .sc[data-lv="중상급"]{--lv-bg:#F7F0E4;--lv-bd:#E9DDC7;--lv-ink:#5F4318;--lv-ln:#96692A}
+  .sc[data-lv="상급"]  {--lv-bg:#FAEDE6;--lv-bd:#EFD9CD;--lv-ink:#6E3A24;--lv-ln:#B26A45}
+  .sc[data-lv="최상급"]{--lv-bg:#EEECEB;--lv-bd:#DAD6D2;--lv-ink:#2A2622;--lv-ln:#3B3631}
+
   /* 전체 시간표 */
   .hours{list-style:none;margin:0;padding:0}
   .hours li{display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -203,6 +223,8 @@
     .card{padding:15px 15px 12px}
     .today{padding:11px 12px}
     .tstate{font-size:13.5px}
+    .tshead .tt{font-size:11px}
+    .sc{font-size:10.5px;padding:3px 7px 3px 6px;gap:4px}
     .hours li{font-size:12.5px;gap:9px}
   }
 </style>
@@ -229,6 +251,7 @@
     <p>오늘 운영 여부와 시간대 강조는 한국 표준시(KST) 기준으로 계산하며 1분마다 자동으로 갱신됩니다.</p>
     <p>운영시간·정설시간은 각 리조트 공식 안내 기준이며, 기상과 현장 상황에 따라 바뀔 수 있습니다. 방문 전 공식 공지를 확인하세요.</p>
     <p>개장·휴장 현황은 2026년 12월 10일 각 리조트 공식 홈페이지(공지사항·슬로프/리프트 운영현황)에서 직접 확인했습니다.</p>
+    <p>오픈 슬로프 칩은 같은 날 각 리조트 공식 슬로프 현황에서 OPEN으로 표시된 면만 담았습니다. 색 점은 난이도(초급 그린 · 중급 블루 · 상급 앰버 · 최상급 슬레이트)입니다.</p>
   </footer>
 </div>
 
@@ -270,6 +293,8 @@ const RESORTS = [
       {k:'심야', text:'미운영'}
     ],
     todayNote:'야간은 12/6~12/10 운영 중단(공지 12/4) · 12/11부터 재개',
+    slopesAsOf:'12/10',
+    slopes:[['옐로우','초급'],['핑크','초중급'],['뉴레드','상급'],['레드','최상급']],
     hoursNote:'정설 시간에는 리프트 이용 불가 · 이용 시간이 정설과 겹치면 1시간 30분 자동 연장',
     hoursSrc:'https://yongpyong.co.kr/kor/skiNboard/utilizationFee/rentCharge.do',
     noticeAll:'https://www.yongpyong.co.kr/kor/guide/notice/list.do',
@@ -303,6 +328,8 @@ const RESORTS = [
       {k:'심야', text:'미운영'}
     ],
     todayNote:'야간은 12/12(토)부터 18:00~22:00 운영 (12/7 슬로프 운영변경 공지)',
+    slopesAsOf:'12/10',
+    slopes:[['제우스 Ⅲ-1','초급'],['아테나 Ⅲ','초급']],
     hoursNote:'26/27 시즌 눈썰매장 미운영 · 2차 아폴로6는 12/15(화) 오픈 예정 · 당일 슬로프 현황 확인',
     hoursSrc:'https://www.high1.com/www/contents.do?key=1806',
     noticeAll:'https://www.high1.com/ski/selectBbsNttList.do?bbsNo=85&key=756',
@@ -373,6 +400,8 @@ const RESORTS = [
       {k:'심야', s:'22:00', e:'24:00', off:[['2026-12-06','2026-12-13']], why:'주간만'}
     ],
     todayNote:'12/6~12/13은 주간만 운영 (공식 스키장 운영일정)',
+    slopesAsOf:'12/10',
+    slopes:[['델타1','초급']],
     hoursNote:'12/14 이후 야간·심야 일정은 아직 공식 게시 전 · 주중 야간(일~목) 정상·S1·S2 슬로프는 21:00까지',
     hoursSrc:'https://www.wellihillipark.com/snowpark/ski-school/schedule/operation',
     noticeAll:'https://www.wellihillipark.com/home/customer/notice',
@@ -401,6 +430,8 @@ const RESORTS = [
       {k:'백야', s:'00:00', e:'03:00', off:[['2026-12-10',null]], why:'CLOSE'}
     ],
     todayNote:'실시간 슬로프 현황(12/10) 기준 팬더·래빗만 주간·정설 운영 · 야간·심야·백야 CLOSE',
+    slopesAsOf:'12/10',
+    slopes:[['팬더','초급'],['래빗','초급']],
     hoursNote:'야간·심야·백야는 슬로프 현황이 OPEN일 때만 운영 · 오늘 개방 슬로프는 팬더·래빗',
     hoursSrc:'https://www.elysian.co.kr/about-gangchon/ski',
     noticeAll:'https://elysian.co.kr/customer-notice',
@@ -452,6 +483,9 @@ const RESORTS = [
       {k:'심야', s:'22:00', e:'23:40', from:'2026-12-25', days:[5,6], sub:'금·토', ex:['2026-12-31'], why:'12/25~'}
     ],
     todayNote:'12/6~12/10 야간 미운영 · 12/11(금)부터 야간 재개(호크1·스패로우)',
+    slopesAsOf:'12/10',
+    slopes:[['스패로우','초급'],['호크','중급']],
+    slopesNight:[['호크1','초급'],['스패로우','초급']],
     hoursNote:'심야는 12/25~ 예정, 금·토만 (12/31 미운영) · 12/7부터 챔피언·콘돌·곤돌라 미운영, 12/8부터 도도 미운영',
     hoursSrc:'https://phoenixhnr.co.kr/page/customer/notice/14515',
     noticeAll:'https://phoenixhnr.co.kr/page/customer/notice',
@@ -510,6 +544,8 @@ const RESORTS = [
       {k:'심야', text:'미운영'}
     ],
     todayNote:'야간은 12/18(금)부터 · 매주 금·토·공휴일 전일 18:00~21:30 (12/8 공지)',
+    slopesAsOf:'12/10',
+    slopes:[['드림1','초급'],['글로리2','상급']],
     hoursNote:'야간 종료일은 추후 공지 · 기상·사정에 따라 변경될 수 있음',
     hoursSrc:'https://www.o2resort.com/GDE/totalPrice_skiLift.jsp',
     noticeAll:'https://www.o2resort.com/news/list.xhtml?division=0004',
@@ -832,6 +868,7 @@ function renderInfo(r){
         '<p class="tstate" id="tstate"><i></i><span id="tstateTxt"></span></p>' +
         '<p class="tnote" id="tnote" hidden></p>' +
         '<div class="tblocks" id="tblocks"></div>' +
+        '<div class="tslopes" id="tslopes" hidden></div>' +
       '</div>' +
       '<h4 class="sub">26/27 전체 시간표</h4>' +
       '<ul class="hours" id="hours">' + rows + '</ul>' +
@@ -913,6 +950,8 @@ function paint(){
           : '<span class="tb off" data-k="' + row.key + '"><b>' + esc(row.k) + '</b> ' + esc(row.text || row.why) + '</span>';
       }).join('');
 
+  paintSlopes(r, st);
+
   const lis = document.getElementById('hours').children;
   for (let i = 0; i < lis.length; i++){
     const li = lis[i], row = st.rows[i];
@@ -927,6 +966,34 @@ function paint(){
   }
 
   paintDots(d);
+}
+
+/* 오늘 오픈 슬로프 칩 — 공식 슬로프 현황에서 OPEN인 면만 */
+function paintSlopes(r, st){
+  const $sl = document.getElementById('tslopes');
+  if (!$sl) return;
+
+  let list = null, label = '';
+  if (!st.closed){
+    const night = st.running && ['야간','심야','자정','백야'].indexOf(st.running) >= 0;
+    list = (night && r.slopesNight && r.slopesNight.length) ? r.slopesNight : r.slopes;
+    if (night && r.slopesNight) label = '야간 ';
+  }
+  if (!list || !list.length){ $sl.hidden = true; $sl.innerHTML = ''; return; }
+
+  $sl.hidden = false;
+  $sl.innerHTML =
+    '<div class="tshead">' +
+      '<span class="tt">오픈 슬로프 <b>' + list.length + '</b>면</span>' +
+      (r.slopesAsOf ? '<span class="tsm">' + esc(label + r.slopesAsOf) + ' 공식</span>' : '') +
+    '</div>' +
+    '<div class="schips">' +
+      list.map(function(s){
+        const lv = s[1] || '';
+        return '<span class="sc" data-lv="' + esc(lv) + '" title="' + esc(s[0] + (lv ? ' · ' + lv : '')) + '">' +
+          '<i></i>' + esc(s[0]) + '</span>';
+      }).join('') +
+    '</div>';
 }
 
 function paintDots(d){
