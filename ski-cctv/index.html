@@ -126,7 +126,8 @@
   .tstate[data-s="live"][data-k="night"] i{background:var(--c-night-ln);box-shadow:0 0 0 3px rgba(76,87,143,.13)}
   .tstate[data-s="live"][data-k="deep"] i{background:var(--c-deep-ln);box-shadow:0 0 0 3px rgba(89,73,127,.13)}
   .tstate[data-s="soon"] i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-2)}
-  .tstate[data-s="shut"],.tstate[data-s="off"]{color:#6F6A63;font-weight:500}
+  .tstate[data-s="pre"] i{background:transparent;box-shadow:inset 0 0 0 1.5px #C7C1B8}
+  .tstate[data-s="shut"],.tstate[data-s="off"],.tstate[data-s="pre"]{color:#6F6A63;font-weight:500}
   .tnote{margin:6px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted)}
   .tnote[hidden]{display:none}
   .tblocks{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
@@ -227,6 +228,7 @@
     <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다. 무주·하이원·오투는 중계 서버를 거쳐 재생됩니다.</p>
     <p>오늘 운영 여부와 시간대 강조는 한국 표준시(KST) 기준으로 계산하며 1분마다 자동으로 갱신됩니다.</p>
     <p>운영시간·정설시간은 각 리조트 공식 안내 기준이며, 기상과 현장 상황에 따라 바뀔 수 있습니다. 방문 전 공식 공지를 확인하세요.</p>
+    <p>개장·휴장 현황은 2026년 12월 10일 각 리조트 공식 홈페이지(공지사항·슬로프/리프트 운영현황)에서 직접 확인했습니다.</p>
   </footer>
 </div>
 
@@ -267,7 +269,7 @@ const RESORTS = [
       {k:'야간', s:'18:00', e:'22:00', off:[['2026-12-06','2026-12-10']], why:'중단'},
       {k:'심야', text:'미운영'}
     ],
-    todayNote:'야간은 12/6~12/10 중단 뒤 12/11부터 운영',
+    todayNote:'야간은 12/6~12/10 운영 중단(공지 12/4) · 12/11부터 재개',
     hoursNote:'정설 시간에는 리프트 이용 불가 · 이용 시간이 정설과 겹치면 1시간 30분 자동 연장',
     hoursSrc:'https://yongpyong.co.kr/kor/skiNboard/utilizationFee/rentCharge.do',
     noticeAll:'https://www.yongpyong.co.kr/kor/guide/notice/list.do',
@@ -297,11 +299,11 @@ const RESORTS = [
     sched:[
       {k:'주간', s:'09:00', e:'16:00'},
       {k:'정설', s:'16:00', e:'18:00'},
-      {k:'야간', s:'18:00', e:'22:00', off:[['2026-12-10',null]], why:'미개장'},
+      {k:'야간', s:'18:00', e:'22:00', from:'2026-12-12', why:'12/12부터'},
       {k:'심야', text:'미운영'}
     ],
-    todayNote:'12/10 기준 야간 슬로프 미개장 · 개장 일정은 공식 공지 확인',
-    hoursNote:'26/27 시즌 눈썰매장 미운영 · 슬로프 운영은 당일 슬로프 현황 확인',
+    todayNote:'야간은 12/12(토)부터 18:00~22:00 운영 (12/7 슬로프 운영변경 공지)',
+    hoursNote:'26/27 시즌 눈썰매장 미운영 · 2차 아폴로6는 12/15(화) 오픈 예정 · 당일 슬로프 현황 확인',
     hoursSrc:'https://www.high1.com/www/contents.do?key=1806',
     noticeAll:'https://www.high1.com/ski/selectBbsNttList.do?bbsNo=85&key=756',
     notices:[
@@ -335,16 +337,15 @@ const RESORTS = [
   },
   {
     id:'jisan', name:'지산포레스트', region:'경기 이천',
-    official:'https://www.jisanresort.co.kr/w2/ski/',
+    official:'https://www.jisanresort.co.kr/w2/ski/slopes/info.asp',
     sched:[
-      {k:'새벽', s:'07:00', e:'09:00', days:[0,6], sub:'토·일', off:[['2026-12-07','2026-12-13']], why:'미운영'},
       {k:'주간', s:'09:00', e:'17:00'},
-      {k:'정설', s:'17:00', e:'18:30'},
       {k:'야간', s:'18:30', e:'24:00'},
       {k:'심야', s:'24:00', e:'02:00'}
     ],
-    todayNote:'공지 주간 일정(12/7~12/13)에는 새벽 시간대가 없습니다',
-    hoursNote:'새벽은 토·일만 · 심야는 2월 공지 시까지 계속 운영',
+    closed:{always:true, pre:true, why:'26/27 시즌 아직 개장하지 않았습니다. 기온 상승으로 제설이 늦어져 개장일 미정 — 지난 시즌은 12/12 개장했습니다. 개장일·첫 주 운영 시간은 공식 공지 예정.'},
+    todayNote:'아직 개장 전입니다. 기온 상승·제설 지연으로 개장일 미정 (12/6 보도·12/10 공식 확인)',
+    hoursNote:'위 시간표는 개장 후 기준(공식 시즌 영업 일정 표기: 주간 09:00~17:00 / 야간 18:30~24:00 / 심야 24:00~02:00) · 개장 초기에는 야간·심야를 열지 않을 수 있습니다',
     hoursSrc:'https://www.jisanresort.co.kr/w2/ski/slopes/schedule.asp',
     noticeAll:'https://www.jisanresort.co.kr/w/event/notice.asp?schGubun=ski',
     notices:[
@@ -371,8 +372,8 @@ const RESORTS = [
       {k:'야간', s:'18:30', e:'22:00', off:[['2026-12-06','2026-12-13']], why:'주간만'},
       {k:'심야', s:'22:00', e:'24:00', off:[['2026-12-06','2026-12-13']], why:'주간만'}
     ],
-    todayNote:'12/6~12/13은 주간만 운영 (공식 스노우파크 운영일정)',
-    hoursNote:'12/31은 23:30까지 · 주중 야간(일~목) 정상·S1·S2 슬로프는 21:00까지',
+    todayNote:'12/6~12/13은 주간만 운영 (공식 스키장 운영일정)',
+    hoursNote:'12/14 이후 야간·심야 일정은 아직 공식 게시 전 · 주중 야간(일~목) 정상·S1·S2 슬로프는 21:00까지',
     hoursSrc:'https://www.wellihillipark.com/snowpark/ski-school/schedule/operation',
     noticeAll:'https://www.wellihillipark.com/home/customer/notice',
     notices:[
@@ -399,8 +400,8 @@ const RESORTS = [
       {k:'심야', s:'22:00', e:'24:00', off:[['2026-12-10',null]], why:'CLOSE'},
       {k:'백야', s:'00:00', e:'03:00', off:[['2026-12-10',null]], why:'CLOSE'}
     ],
-    todayNote:'12/10 현재 야간·심야·백야는 슬로프 현황 CLOSE',
-    hoursNote:'백야는 공지된 날짜에만 운영 · 슬로프별 운영 여부는 공식 슬로프 현황 확인',
+    todayNote:'실시간 슬로프 현황(12/10) 기준 팬더·래빗만 주간·정설 운영 · 야간·심야·백야 CLOSE',
+    hoursNote:'야간·심야·백야는 슬로프 현황이 OPEN일 때만 운영 · 오늘 개방 슬로프는 팬더·래빗',
     hoursSrc:'https://www.elysian.co.kr/about-gangchon/ski',
     noticeAll:'https://elysian.co.kr/customer-notice',
     notices:[
@@ -428,8 +429,9 @@ const RESORTS = [
       {k:'야간', s:'18:30', e:'21:30', from:'2026-12-19', until:'2027-02-13', why:'12/19~'},
       {k:'심야', text:'미운영'}
     ],
-    todayNote:'12/10 재개장 · 야간은 12/19~2/13 운영',
-    hoursNote:'야간 운영 12/19~2/13 · 주간 운영 개장~12/18, 2/14~3/7',
+    closed:{from:'2026-12-07', until:'2026-12-11', why:'기상 악화로 12/7부터 임시 휴장 · 12/12(토) 스키장 재개장 (눈썰매장은 정상 운영 중)'},
+    todayNote:'12/7부터 임시 휴장 중 · 12/12(토) 재개장 공지(12/10) · 눈썰매장은 정상 운영',
+    hoursNote:'재개장 12/12(토) · 야간 운영 12/19~2/13 · 주간 운영 재개장~12/18, 2/14~3/7',
     hoursSrc:'https://www.alpensia.com/guide/total-use-cost-ski.do',
     noticeAll:'https://www.alpensia.com/customer/notice/selectBoardList.do',
     notices:[
@@ -449,8 +451,8 @@ const RESORTS = [
       {k:'야간', s:'18:00', e:'22:00', off:[['2026-12-06','2026-12-10']], why:'중단'},
       {k:'심야', s:'22:00', e:'23:40', from:'2026-12-25', days:[5,6], sub:'금·토', ex:['2026-12-31'], why:'12/25~'}
     ],
-    todayNote:'12/11부터 야간 재개(호크1·스패로우) · 심야는 12/25~ 금·토만',
-    hoursNote:'심야는 12/25~ 예정, 금·토만 (12/31 미운영)',
+    todayNote:'12/6~12/10 야간 미운영 · 12/11(금)부터 야간 재개(호크1·스패로우)',
+    hoursNote:'심야는 12/25~ 예정, 금·토만 (12/31 미운영) · 12/7부터 챔피언·콘돌·곤돌라 미운영, 12/8부터 도도 미운영',
     hoursSrc:'https://phoenixhnr.co.kr/page/customer/notice/14515',
     noticeAll:'https://phoenixhnr.co.kr/page/customer/notice',
     notices:[
@@ -478,8 +480,8 @@ const RESORTS = [
       {k:'야간', s:'19:00', e:'02:00'},
       {k:'심야', text:'야간에 포함'}
     ],
-    closed:{always:true, why:'26/27 시즌 개장 준비 중 (12/9 공지)'},
-    todayNote:'12/9 공지 기준 개장 준비 중',
+    closed:{always:true, pre:true, why:'26/27 시즌 개장 준비가 지연되고 있습니다. 기온 상승과 겨울 장마로 개장일이 미정이며, 추후 공식 홈페이지에 안내 예정 (12/9 공지).'},
+    todayNote:'아직 개장 전입니다. 기온 상승·겨울 장마로 개장 준비 지연, 개장일 추후 안내(12/9 공지)',
     hoursNote:'공식 안내 리프트·슬로프 09:00~다음날 02:00 · 성수기 얼리모닝 주말 07:00·주중 08:00',
     hoursSrc:'https://m.konjiamresort.co.kr/ski/skiInfo.dev',
     noticeAll:'https://m.konjiamresort.co.kr/contact/notice.dev',
@@ -504,11 +506,11 @@ const RESORTS = [
     sched:[
       {k:'주간', s:'09:00', e:'16:30'},
       {k:'정설', s:'16:30', e:'18:00'},
-      {k:'야간', s:'18:00', e:'21:30', days:[5,6], eveHoliday:true, sub:'금·토·공휴일 전일', why:'금·토만'},
+      {k:'야간', s:'18:00', e:'21:30', from:'2026-12-18', days:[5,6], eveHoliday:true, sub:'금·토·공휴일 전일', why:'12/18부터'},
       {k:'심야', text:'미운영'}
     ],
-    todayNote:'야간은 금·토·공휴일 전일만 운영',
-    hoursNote:'야간은 금·토·공휴일 전일만 운영',
+    todayNote:'야간은 12/18(금)부터 · 매주 금·토·공휴일 전일 18:00~21:30 (12/8 공지)',
+    hoursNote:'야간 종료일은 추후 공지 · 기상·사정에 따라 변경될 수 있음',
     hoursSrc:'https://www.o2resort.com/GDE/totalPrice_skiLift.jsp',
     noticeAll:'https://www.o2resort.com/news/list.xhtml?division=0004',
     notices:[
@@ -539,9 +541,9 @@ const RESORTS = [
       {k:'야간', s:'18:00', e:'22:00'},
       {k:'자정', s:'22:00', e:'24:00'}
     ],
-    closed:{from:'2026-12-06', why:'기상 악화로 스키장 휴장 (12/6~)'},
-    todayNote:'12/6부터 스키장 휴장 (공식 공지)',
-    hoursNote:'야간 휴장(12/3~)에 이어 12/6부터 스키장 전체 휴장 · 위 시간표는 정상 운영 시 기준',
+    closed:{from:'2026-12-06', why:'기상 악화로 스키장 임시 휴장 중입니다. 기간은 12월 6일~별도 공지 시까지이며, 재개 일정은 추후 공지 예정 (12/6 공지).'},
+    todayNote:'12/6부터 임시 휴장 중 · 재개 일정은 별도 공지 예정',
+    hoursNote:'야간 휴장(12/3~)에 이어 12/6부터 스키장 전체 휴장 · 위 시간표는 정상 운영 시 기준(새벽 07:00~09:00 / 주간 09:00~16:00 / 야간 18:00~22:00 / 자정 22:00~24:00)',
     hoursSrc:'https://www.mdysresort.com/convert_main_slope_221207.asp',
     noticeAll:'https://www.mdysresort.com/guide/notice_list.asp',
     notices:[
@@ -887,7 +889,8 @@ function paint(){
 
   const $st = document.getElementById('tstate');
   let mode = 'off', label = '운영 종료', key = '';
-  if (st.closed){ mode = 'shut'; label = '오늘 휴장'; }
+  const pre = !!(st.closed && r.closed && r.closed.pre);
+  if (st.closed){ mode = pre ? 'pre' : 'shut'; label = pre ? '오늘 개장 전' : '오늘 휴장'; }
   else if (st.running){ mode = 'live'; label = '지금 ' + st.running + ' 운영 중'; key = BK[st.running] || ''; }
   else if (st.next){ mode = 'soon'; label = '운영 전 · ' + st.next.time + ' ' + st.next.k + ' 시작'; key = BK[st.next.k] || ''; }
   $st.dataset.s = mode;
@@ -903,7 +906,7 @@ function paint(){
   $note.hidden = !note;
 
   document.getElementById('tblocks').innerHTML = st.closed
-    ? '<span class="tb off"><b>전 시간대</b> 휴장</span>'
+    ? '<span class="tb off"><b>전 시간대</b> ' + (pre ? '개장 전' : '휴장') + '</span>'
     : st.rows.map(function(row){
         return row.on
           ? '<span class="tb" data-k="' + row.key + '"><i></i><b>' + esc(row.k) + '</b> ' + esc(row.s + '–' + row.e) + '</span>'
@@ -936,7 +939,7 @@ function paintDots(d){
     const dot = btn.querySelector('.dot');
     dot.className = 'dot' + (st.running ? ' live' : (st.closed ? ' shut' : ''));
     dot.setAttribute('data-k', st.running ? (BK[st.running] || '') : '');
-    btn.title = r.name + ' · ' + (st.closed ? '오늘 휴장' : (st.running ? st.running + ' 운영 중' : '운영 종료'));
+    btn.title = r.name + ' · ' + (st.closed ? ((r.closed && r.closed.pre) ? '오늘 개장 전' : '오늘 휴장') : (st.running ? st.running + ' 운영 중' : '운영 종료'));
   }
 }
 
