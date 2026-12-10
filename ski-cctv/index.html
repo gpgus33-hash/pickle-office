@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>스키장 실시간 CCTV</title>
+<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·비발디파크·휘닉스·곤지암·오투·무주, 주요 11개 스키장 슬로프 실시간 영상.">
+<style>
+  :root{
+    --bg:#F7F5F2;
+    --surface:#FFFFFF;
+    --line:#EAE8E4;
+    --line-2:#DDDAD5;
+    --ink:#1C1B19;
+    --ink-2:#4A4640;
+    --muted:#8A857E;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-0.01em;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
+
+  /* header */
+  header{padding:44px 0 0}
+  h1{
+    margin:0;
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+  }
+  header p{
+    margin:6px 0 0;
+    font-size:13px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+
+  /* resort selector */
+  .resorts{
+    display:flex;
+    gap:22px;
+    margin-top:22px;
+    padding-bottom:0;
+    border-bottom:1px solid var(--line);
+    overflow-x:auto;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .resorts::-webkit-scrollbar{display:none}
+  .resorts button{
+    flex:0 0 auto;
+    appearance:none;
+    background:none;
+    border:0;
+    border-bottom:1px solid transparent;
+    margin-bottom:-1px;
+    padding:0 0 11px;
+    font:inherit;
+    font-size:13.5px;
+    color:var(--muted);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:color .15s, border-color .15s;
+  }
+  .resorts button:hover{color:var(--ink-2)}
+  .resorts button.on{color:var(--ink);border-bottom-color:var(--ink)}
+  .resorts button .dot{
+    display:inline-block;width:5px;height:5px;border-radius:50%;
+    background:var(--line-2);margin-left:6px;vertical-align:1px;
+  }
+  .resorts button .dot.live{background:var(--ink)}
+
+  /* resort head */
+  .rhead{
+    display:flex;align-items:baseline;justify-content:space-between;
+    gap:16px;margin:26px 0 12px;
+  }
+  .rname{font-size:16px;font-weight:600;letter-spacing:-0.02em}
+  .rmeta{font-size:12.5px;color:var(--muted);font-weight:400;margin-left:9px}
+  .rlink{
+    flex:0 0 auto;font-size:12px;color:var(--muted);text-decoration:none;
+    border-bottom:1px solid var(--line-2);padding-bottom:1px;
+  }
+  .rlink:hover{color:var(--ink)}
+
+  /* stage */
+  .stage{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    background:#0E0E0D;
+    border-radius:var(--r);
+    overflow:hidden;
+    isolation:isolate;
+  }
+  .stage video,.stage iframe{
+    position:absolute;inset:0;
+    width:100%;height:100%;
+    display:block;border:0;background:#0E0E0D;
+  }
+  .stage video{object-fit:cover}
+
+  .overlay{
+    position:absolute;inset:0;z-index:3;
+    display:none;
+    place-items:center;
+    padding:26px;
+    text-align:center;
+    background:#0E0E0D;
+    color:#E9E6E1;
+  }
+  .overlay.show{display:grid}
+  .overlay p{margin:0;font-size:13px;line-height:1.75;color:#C9C4BC}
+  .overlay strong{display:block;font-size:14px;font-weight:500;color:#F2EFEA;margin-bottom:7px}
+  .overlay button{
+    margin-top:16px;
+    appearance:none;
+    background:transparent;
+    border:1px solid #4A4640;
+    color:#E9E6E1;
+    font:inherit;font-size:12.5px;
+    padding:8px 16px;border-radius:999px;cursor:pointer;
+  }
+  .overlay button:hover{border-color:#8A857E}
+  .overlay a{color:#E9E6E1;text-decoration:none;border-bottom:1px solid #4A4640;padding-bottom:1px}
+
+  /* camera chips */
+  .cams{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .cams button{
+    appearance:none;
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--ink-2);
+    font:inherit;font-size:12.5px;
+    padding:8px 13px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .cams button:hover{border-color:var(--line-2);color:var(--ink)}
+  .cams button.on{background:var(--ink);border-color:var(--ink);color:#FFF}
+
+  /* blocked resort */
+  .quiet{
+    margin-top:12px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    padding:30px 26px;
+    text-align:center;
+  }
+  .quiet p{
+    margin:0 auto;max-width:440px;
+    font-size:13px;line-height:1.8;color:var(--ink-2);
+  }
+  .quiet .why{color:var(--muted);font-size:12.5px;margin-top:8px}
+  .quiet a{
+    display:inline-block;margin-top:18px;
+    font-size:13px;color:var(--ink);text-decoration:none;
+    border-bottom:1px solid var(--line-2);padding-bottom:2px;
+  }
+  .quiet a:hover{border-bottom-color:var(--ink)}
+
+  footer{
+    margin:52px 0 64px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+    font-size:12px;
+    line-height:1.9;
+    color:var(--muted);
+  }
+  footer p{margin:0}
+  footer p + p{margin-top:4px}
+
+  @media (max-width:560px){
+    header{padding-top:34px}
+    h1{font-size:18px}
+    .resorts{gap:18px}
+    .rhead{margin-top:22px;flex-wrap:wrap}
+    .rname{font-size:15px}
+    .rmeta{font-size:12px}
+    .cams{gap:6px}
+    .cams button{padding:7px 12px;font-size:12px}
+    .quiet{padding:26px 20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>스키장 실시간 CCTV</h1>
+    <p>주요 11개 스키장 슬로프 영상</p>
+  </header>
+
+  <nav class="resorts" id="resorts" aria-label="스키장 선택"></nav>
+
+  <section aria-live="polite">
+    <div class="rhead" id="rhead"></div>
+    <div class="stage" id="stage"></div>
+    <div id="panel"></div>
+    <div class="cams" id="cams"></div>
+  </section>
+
+  <footer>
+    <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다.</p>
+    <p>야간에는 조명이 꺼져 화면이 어두울 수 있고, 리조트 점검 중에는 잠시 끊길 수 있습니다.</p>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+const RESORTS = [
+  {
+    id:'yongpyong', name:'모나용평', region:'강원 평창', x6:true,
+    official:'https://www.yongpyong.co.kr/kor/guide/realTimeNews/ypResortWebcam.do',
+    cams:[
+      {n:'베이스전경 · 레드', u:'https://live.yongpyong.co.kr/cam08/index.m3u8'},
+      {n:'핑크 슬로프',      u:'https://live.yongpyong.co.kr/cam10/index.m3u8'},
+      {n:'옐로우 슬로프',    u:'https://live.yongpyong.co.kr/cam11/index.m3u8'},
+      {n:'메가그린 슬로프',  u:'https://live.yongpyong.co.kr/cam04/index.m3u8'},
+      {n:'발왕산 스카이워크',u:'https://live.yongpyong.co.kr/cam01/index.m3u8'},
+      {n:'천년주목숲길',     u:'https://live.yongpyong.co.kr/cam02/index.m3u8'},
+      {n:'리조트 진입로',    u:'https://live.yongpyong.co.kr/cam05/index.m3u8'}
+    ]
+  },
+  {
+    id:'high1', name:'하이원리조트', region:'강원 정선', x6:true,
+    official:'http://www.high1.com/ski/index.do',
+    blocked:'리조트가 영상을 HTTPS가 아닌 일반 HTTP(59.30.12.195:1935)로만 송출하고 있어, 보안 연결(HTTPS) 페이지에서는 브라우저가 재생을 막습니다.'
+  },
+  {
+    id:'jisan', name:'지산포레스트', region:'경기 이천', x6:true,
+    official:'https://www.jisanresort.co.kr/m/ski/slopes/webcam.asp',
+    embed:'https://ant.livecity.co.kr:5443/jisancam/play.html?id=',
+    cams:[
+      {n:'레몬 탑승장',        u:'jisan1'},
+      {n:'오렌지 · 뉴오렌지',  u:'jisan2'},
+      {n:'5번 · 6번 슬로프',   u:'jisan3'},
+      {n:'블루 탑승장',        u:'jisan4'},
+      {n:'실버 탑승장',        u:'jisan5'}
+    ]
+  },
+  {
+    id:'welli', name:'웰리힐리파크', region:'강원 횡성', x6:true,
+    official:'https://www.wellihillipark.com/',
+    cams:[
+      {n:'알파 슬로프',     u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam02.stream/playlist.m3u8'},
+      {n:'베이스',          u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam03.stream/playlist.m3u8'},
+      {n:'슬로프 광장',     u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam04.stream/playlist.m3u8'},
+      {n:'정상 광장',       u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam05.stream/playlist.m3u8'},
+      {n:'슬로프 전경',     u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam06.stream/playlist.m3u8'},
+      {n:'워터플래닛',      u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam07.stream/playlist.m3u8'}
+    ]
+  },
+  {
+    id:'elysian', name:'엘리시안 강촌', region:'강원 춘천', x6:true,
+    official:'https://www.elysian.co.kr/about-gangchon/ski',
+    cams:[
+      {n:'챌린지하우스 광장', u:'https://webcam01.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'},
+      {n:'래빗 슬로프',       u:'https://webcam04.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'},
+      {n:'드래곤 슬로프',     u:'https://webcam05.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'},
+      {n:'디어 슬로프',       u:'https://webcam03.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'},
+      {n:'페가수스 슬로프',   u:'https://webcam02.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'},
+      {n:'알프하우스 광장',   u:'https://webcam06.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'},
+      {n:'스키하우스 광장',   u:'https://webcam07.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'},
+      {n:'눈썰매장',          u:'https://webcam08.elysian.co.kr/main.stream/playlist.m3u8?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiL21haW4uc3RyZWFtIiwiZXhwIjoxODI0ODcyNDAwfQ.ZQxQ30C3ZxdlaA88LHJTN1dhdMhxxjPUAEI1ymZnB1g'}
+    ]
+  },
+  {
+    id:'alpensia', name:'알펜시아리조트', region:'강원 평창', x6:true,
+    official:'https://www.alpensia.com/guide/web-cam.do',
+    yt:'kE62d_yM-t8',
+    cams:[{n:'슬로프 · 베이스 4분할', u:'kE62d_yM-t8'}]
+  },
+  {
+    id:'vivaldi', name:'비발디파크', region:'강원 홍천', x6:false,
+    official:'https://www.sonohotelsresorts.com/',
+    blocked:'공식 온라인캠이 리조트 전용 영상 프로그램(Wesp SDK, 암호화 연결)으로 재생되어 공개 영상 주소가 없습니다.'
+  },
+  {
+    id:'phoenix', name:'휘닉스 스노우파크', region:'강원 평창', x6:false,
+    official:'https://phoenixhnr.co.kr/page/pyeongchang/guide/operation/sketchMovie',
+    cams:[
+      {n:'베이스',            u:'https://streaming.phoenixhnr.co.kr/hls/bc_02_01.m3u8'},
+      {n:'스노우 빌리지',     u:'https://streaming.phoenixhnr.co.kr/hls/yh_01_01.m3u8'},
+      {n:'불새마루',          u:'https://streaming.phoenixhnr.co.kr/hls/ht_01_01.m3u8'},
+      {n:'호크 · 스패로우',   u:'https://streaming.phoenixhnr.co.kr/hls/yh_02_02.m3u8'},
+      {n:'몽블랑',            u:'https://streaming.phoenixhnr.co.kr/hls/mb_03_02.m3u8'},
+      {n:'도도',              u:'https://streaming.phoenixhnr.co.kr/hls/sp_01_01.m3u8'},
+      {n:'펭귄',              u:'https://streaming.phoenixhnr.co.kr/hls/bc_01.m3u8'}
+    ]
+  },
+  {
+    id:'konjiam', name:'곤지암리조트', region:'경기 광주', x6:false,
+    official:'https://m.konjiamresort.co.kr/ski/skiLveCam.dev',
+    cams:[
+      {n:'정상 휴게소',        u:'https://video.fpkorea.com/konjiam/cam01.stream/playlist.m3u8'},
+      {n:'정상부 슬로프',      u:'https://video.fpkorea.com/konjiam/cam02.stream/playlist.m3u8'},
+      {n:'중간 슬로프',        u:'https://video.fpkorea.com/konjiam/cam05.stream/playlist.m3u8'},
+      {n:'초중급 베이스',      u:'https://video.fpkorea.com/konjiam/cam03.stream/playlist.m3u8'},
+      {n:'중상급 베이스',      u:'https://video.fpkorea.com/konjiam/cam04.stream/playlist.m3u8'}
+    ]
+  },
+  {
+    id:'o2', name:'오투리조트', region:'강원 태백', x6:false,
+    official:'https://www.o2resort.com/GDE/webcam.jsp',
+    blocked:'리조트가 영상을 일반 HTTP(118.46.149.144:8080)로만 송출하고, 주소마다 만료되는 인증 토큰이 붙어 있어 페이지에 고정할 수 없습니다.'
+  },
+  {
+    id:'muju', name:'무주덕유산리조트', region:'전북 무주', x6:false,
+    official:'https://www.mdysresort.com/guide/webcam_popup_jh.asp?cam_num=07',
+    blocked:'리조트가 영상을 일반 HTTP로 송출하며, 주소에 수일마다 만료되는 서명 토큰이 붙어 있습니다. 보안 연결 페이지에서는 재생이 차단됩니다.'
+  }
+];
+
+const $resorts = document.getElementById('resorts');
+const $rhead   = document.getElementById('rhead');
+const $stage   = document.getElementById('stage');
+const $panel   = document.getElementById('panel');
+const $cams    = document.getElementById('cams');
+
+let current = null;      // resort id
+let camIndex = 0;
+let hls = null;
+
+function playable(r){ return !!r.cams; }
+
+/* ---------- resort bar ---------- */
+function renderResorts(){
+  $resorts.innerHTML = '';
+  RESORTS.forEach(r => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.id = r.id;
+    b.innerHTML = r.name + '<span class="dot' + (playable(r) ? ' live' : '') + '"></span>';
+    b.addEventListener('click', () => select(r.id));
+    $resorts.appendChild(b);
+  });
+}
+
+function markResorts(){
+  [...$resorts.children].forEach(b => b.classList.toggle('on', b.dataset.id === current));
+}
+
+/* ---------- stage ---------- */
+function clearStage(){
+  if (hls){ hls.destroy(); hls = null; }
+  $stage.innerHTML = '';
+}
+
+function overlay(html){
+  const d = document.createElement('div');
+  d.className = 'overlay show';
+  d.innerHTML = html;
+  $stage.appendChild(d);
+  return d;
+}
+
+function playHls(url, label){
+  clearStage();
+  const v = document.createElement('video');
+  v.muted = true;
+  v.autoplay = true;
+  v.playsInline = true;
+  v.setAttribute('playsinline','');
+  v.setAttribute('muted','');
+  v.setAttribute('autoplay','');
+  $stage.appendChild(v);
+
+  const fail = () => {
+    $stage.innerHTML = '';
+    const d = overlay(
+      '<div><strong>' + label + '</strong>' +
+      '<p>영상을 불러오지 못했습니다.<br>잠시 뒤 다시 시도해 주세요.</p>' +
+      '<button type="button" id="retry">다시 연결</button></div>'
+    );
+    const btn = d.querySelector('#retry');
+    if (btn) btn.addEventListener('click', () => playHls(url, label));
+  };
+
+  const nativeHls = v.canPlayType('application/vnd.apple.mpegurl');
+  if (window.Hls && window.Hls.isSupported()){
+    hls = new window.Hls({
+      lowLatencyMode: true,
+      liveSyncDurationCount: 3,
+      manifestLoadingTimeOut: 12000,
+      manifestLoadingMaxRetry: 2
+    });
+    hls.loadSource(url);
+    hls.attachMedia(v);
+    hls.on(window.Hls.Events.MANIFEST_PARSED, () => { v.play().catch(()=>{}); });
+    hls.on(window.Hls.Events.ERROR, (e, data) => {
+      if (data && data.fatal) fail();
+    });
+  } else if (nativeHls){
+    v.src = url;
+    v.play().catch(()=>{});
+    v.addEventListener('error', fail, {once:true});
+  } else {
+    fail();
+  }
+}
+
+function playIframe(src){
+  clearStage();
+  const f = document.createElement('iframe');
+  f.src = src;
+  f.setAttribute('allow','autoplay; fullscreen; picture-in-picture; encrypted-media');
+  f.setAttribute('allowfullscreen','');
+  f.setAttribute('referrerpolicy','no-referrer-when-downgrade');
+  $stage.appendChild(f);
+}
+
+/* ---------- resort view ---------- */
+function select(id){
+  current = id;
+  camIndex = 0;
+  markResorts();
+
+  const r = RESORTS.find(x => x.id === id);
+
+  // head
+  $rhead.innerHTML =
+    '<div><span class="rname">' + r.name + '</span>' +
+    '<span class="rmeta">' + r.region + (r.x6 ? ' · X6+ 시즌패스' : '') + '</span></div>' +
+    '<a class="rlink" href="' + r.official + '" target="_blank" rel="noopener">공식 페이지</a>';
+
+  // cams
+  $cams.innerHTML = '';
+
+  if (!playable(r)){
+    clearStage();
+    $stage.hidden = true;
+    $panel.innerHTML = '<div class="quiet">' +
+      '<p>이 리조트의 실시간 영상은 이 페이지에서 재생되지 않습니다.</p>' +
+      '<p class="why">' + r.blocked + '</p>' +
+      '<a href="' + r.official + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></div>';
+    return;
+  }
+
+  $panel.innerHTML = '';
+  $stage.hidden = false;
+
+  r.cams.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = c.n;
+    b.addEventListener('click', () => { camIndex = i; markCams(); playCam(r, i); });
+    $cams.appendChild(b);
+  });
+
+  markCams();
+  playCam(r, 0);
+}
+
+function markCams(){
+  [...$cams.children].forEach((b, i) => b.classList.toggle('on', i === camIndex));
+}
+
+function playCam(r, i){
+  const c = r.cams[i];
+  if (r.embed){
+    playIframe(r.embed + c.u + '&playOrder=hls');
+  } else if (r.yt){
+    playIframe('https://www.youtube.com/embed/' + r.yt +
+      '?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1');
+  } else {
+    playHls(c.u, r.name + ' · ' + c.n);
+  }
+}
+
+renderResorts();
+/* open with the first playable resort */
+select('yongpyong');
+
+/* keep the chosen resort visible in the bar on small screens */
+$resorts.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) b.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+});
+</script>
+</body>
+</html>
