@@ -105,7 +105,7 @@
     width:100%;height:100%;
     display:block;border:0;background:#0E0E0D;
   }
-  .stage video{object-fit:cover}
+  .stage video{object-fit:contain}
 
   .overlay{
     position:absolute;inset:0;z-index:3;
@@ -470,7 +470,7 @@ function playCam(r, i){
     playIframe(r.embed + c.u + '&playOrder=hls');
   } else if (r.yt){
     playIframe('https://www.youtube.com/embed/' + r.yt +
-      '?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1');
+      '?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3');
   } else {
     playHls(c.u, r.name + ' · ' + c.n);
   }
