@@ -337,7 +337,7 @@ const RESORTS = [
     id:'jisan', name:'지산포레스트', region:'경기 이천',
     official:'https://www.jisanresort.co.kr/w2/ski/',
     sched:[
-      {k:'새벽', s:'07:00', e:'09:00', days:[0,6], sub:'토·일', off:[['2026-12-07','2026-12-13']], why:'주간 일정'},
+      {k:'새벽', s:'07:00', e:'09:00', days:[0,6], sub:'토·일', off:[['2026-12-07','2026-12-13']], why:'미운영'},
       {k:'주간', s:'09:00', e:'17:00'},
       {k:'정설', s:'17:00', e:'18:30'},
       {k:'야간', s:'18:30', e:'24:00'},
@@ -907,7 +907,7 @@ function paint(){
     : st.rows.map(function(row){
         return row.on
           ? '<span class="tb" data-k="' + row.key + '"><i></i><b>' + esc(row.k) + '</b> ' + esc(row.s + '–' + row.e) + '</span>'
-          : '<span class="tb off" data-k="' + row.key + '"><b>' + esc(row.k) + '</b> ' + esc(row.why) + '</span>';
+          : '<span class="tb off" data-k="' + row.key + '"><b>' + esc(row.k) + '</b> ' + esc(row.text || row.why) + '</span>';
       }).join('');
 
   const lis = document.getElementById('hours').children;
@@ -919,7 +919,7 @@ function paint(){
     li.classList.toggle('is-dim', !row.on && !now);
     const tag = li.querySelector('.tag');
     if (now){ tag.hidden = false; tag.className = 'tag now'; tag.textContent = '진행 중'; }
-    else if (!row.on && !row.text){ tag.hidden = false; tag.className = 'tag off'; tag.textContent = row.why; }
+    else if (!row.on && !row.text && !st.closed){ tag.hidden = false; tag.className = 'tag off'; tag.textContent = row.why; }
     else { tag.hidden = true; tag.textContent = ''; }
   }
 
