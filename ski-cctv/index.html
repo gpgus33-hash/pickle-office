@@ -68,14 +68,14 @@
   }
   .resorts button:hover{border-color:var(--line-2);color:var(--ink)}
   .resorts button.on{background:var(--ink);border-color:var(--ink);color:#FFF}
-  .resorts button.on .dot{box-shadow:none;background:#FFF;opacity:.35}
   .resorts button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .resorts .dot{display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 6px 1px 0;
     vertical-align:middle;box-shadow:inset 0 0 0 1px #D8D3CC;background:transparent;transition:background .2s}
-  .resorts .dot.live{box-shadow:none;background:var(--c-day-ln)}
-  .resorts .dot.live[data-k="groom"]{background:var(--c-groom-ln)}
-  .resorts .dot.live[data-k="night"]{background:var(--c-night-ln)}
-  .resorts .dot.live[data-k="deep"]{background:var(--c-deep-ln)}
+  .resorts .dot.live{box-shadow:none}
+  .resorts .dot.live[data-k="day"]{background:#5F8F6E}
+  .resorts .dot.live[data-k="groom"]{background:#B0803C}
+  .resorts .dot.live[data-k="night"]{background:#6E7BB4}
+  .resorts .dot.live[data-k="deep"]{background:#8B7AB4}
 
   /* resort head */
   .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:28px 0 12px}

@@ -3,6 +3,7 @@
 <style>html,body{margin:0;background:#8A857E}iframe{width:390px;height:880px;border:0;display:block;margin:0 auto;background:#F7F5F2}</style>
 </head><body><iframe id="f" src="./"></iframe>
 <script>
-  if (location.search) document.getElementById('f').src = './' + location.search;
+  var q = location.search || '', h = location.hash || '';
+  if (q || h) document.getElementById('f').src = './' + q + h;
 </script>
 </body></html>
