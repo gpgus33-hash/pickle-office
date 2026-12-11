@@ -108,6 +108,14 @@
   .cams button:hover{border-color:var(--line-2);color:var(--ink)}
   .cams button.on{background:var(--ink);border-color:var(--ink);color:#FFF}
 
+  /* 슬로프별로 묶는 리조트(하이원) — 묶음마다 한 줄씩, 줄 왼쪽에 작은 그룹 라벨 */
+  .cams.groups{display:block;margin-top:14px}
+  .camrow{display:flex;align-items:flex-start;gap:11px;padding:5px 0}
+  .camrow + .camrow{border-top:1px solid #F0EDE8}
+  .glab{flex:0 0 40px;padding-top:9px;font-size:11px;font-weight:600;letter-spacing:.02em;
+    line-height:1.25;color:var(--muted);white-space:nowrap}
+  .camchips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
+
   /* hours + notices */
   .info{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:16px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:17px 18px 14px}
@@ -222,6 +230,9 @@
     .rmeta{font-size:12px}
     .cams{gap:6px}
     .cams button{padding:7px 12px;font-size:12px}
+    .cams.groups{margin-top:12px}
+    .camrow{gap:9px;padding:4px 0}
+    .glab{flex-basis:34px;padding-top:8px;font-size:10.5px}
     .card{padding:15px 15px 12px}
     .today{padding:11px 12px}
     .tstate{font-size:13.5px}
@@ -343,25 +354,26 @@ const RESORTS = [
       ['26/27 동계시즌 스키장 경로우대 혜택 변경 안내','2026-11-11','https://www.high1.com/ski/selectBbsNttView.do?key=756&bbsNo=85&nttNo=163074']
     ],
     proxy:true,
+    /* g: 슬로프 묶음 — 같은 g끼리 버튼 한 줄로 묶어 표시합니다. 배열 순서(=버튼 인덱스)는 그대로 둡니다. */
     cams:[
-      {n:'하이원탑 · 제우스1',          u:'http://59.30.12.195:1935/live/_definst_/ch1.stream/playlist.m3u8'},
-      {n:'제우스2 합류구간',            u:'http://59.30.12.195:1935/live/_definst_/ch10.stream/playlist.m3u8'},
-      {n:'밸리허브 · 제우스3',          u:'http://59.30.12.195:1935/live/_definst_/ch13.stream/playlist.m3u8'},
-      {n:'제우스3 중단',                u:'http://59.30.12.195:1935/live/_definst_/ch14.stream/playlist.m3u8'},
-      {n:'제우스3 하단',                u:'http://59.30.12.195:1935/live/_definst_/ch17.stream/playlist.m3u8'},
-      {n:'하이원탑 · 아폴로1',          u:'http://59.30.12.195:1935/live/_definst_/ch3.stream/playlist.m3u8'},
-      {n:'마운틴허브 · 아폴로3',        u:'http://59.30.12.195:1935/live/_definst_/ch5.stream/playlist.m3u8'},
-      {n:'밸리허브 · 아폴로3 합류',     u:'http://59.30.12.195:1935/live/_definst_/ch12.stream/playlist.m3u8'},
-      {n:'아폴로4 중단',                u:'http://59.30.12.195:1935/live/_definst_/ch15.stream/playlist.m3u8'},
-      {n:'아폴로 베이스',               u:'http://59.30.12.195:1935/live/_definst_/ch16.stream/playlist.m3u8'},
-      {n:'마운틴허브 · 아테나2',        u:'http://59.30.12.195:1935/live/_definst_/ch6.stream/playlist.m3u8'},
-      {n:'아테나2 하단',                u:'http://59.30.12.195:1935/live/_definst_/ch8.stream/playlist.m3u8'},
-      {n:'마운틴베이스 · 아테나 리프트', u:'http://59.30.12.195:1935/live/_definst_/ch7.stream/playlist.m3u8'},
-      {n:'하이원탑 · 헤라2',            u:'http://59.30.12.195:1935/live/_definst_/ch2.stream/playlist.m3u8'},
-      {n:'밸리허브 · 헤라 리프트',      u:'http://59.30.12.195:1935/live/_definst_/ch11.stream/playlist.m3u8'},
-      {n:'밸리탑 · 빅토리아1',          u:'http://59.30.12.195:1935/live/_definst_/ch9.stream/playlist.m3u8'},
-      {n:'마운틴허브 · 스노우월드',      u:'http://59.30.12.195:1935/live/_definst_/ch4.stream/playlist.m3u8'},
-      {n:'밸리 베이스',                 u:'http://59.30.12.195:1935/live/_definst_/ch18.stream/playlist.m3u8'}
+      {n:'하이원탑 · 제우스1',          g:'제우스', u:'http://59.30.12.195:1935/live/_definst_/ch1.stream/playlist.m3u8'},
+      {n:'제우스2 합류구간',            g:'제우스', u:'http://59.30.12.195:1935/live/_definst_/ch10.stream/playlist.m3u8'},
+      {n:'밸리허브 · 제우스3',          g:'제우스', u:'http://59.30.12.195:1935/live/_definst_/ch13.stream/playlist.m3u8'},
+      {n:'제우스3 중단',                g:'제우스', u:'http://59.30.12.195:1935/live/_definst_/ch14.stream/playlist.m3u8'},
+      {n:'제우스3 하단',                g:'제우스', u:'http://59.30.12.195:1935/live/_definst_/ch17.stream/playlist.m3u8'},
+      {n:'하이원탑 · 아폴로1',          g:'아폴로', u:'http://59.30.12.195:1935/live/_definst_/ch3.stream/playlist.m3u8'},
+      {n:'마운틴허브 · 아폴로3',        g:'아폴로', u:'http://59.30.12.195:1935/live/_definst_/ch5.stream/playlist.m3u8'},
+      {n:'밸리허브 · 아폴로3 합류',     g:'아폴로', u:'http://59.30.12.195:1935/live/_definst_/ch12.stream/playlist.m3u8'},
+      {n:'아폴로4 중단',                g:'아폴로', u:'http://59.30.12.195:1935/live/_definst_/ch15.stream/playlist.m3u8'},
+      {n:'아폴로 베이스',               g:'아폴로', u:'http://59.30.12.195:1935/live/_definst_/ch16.stream/playlist.m3u8'},
+      {n:'마운틴허브 · 아테나2',        g:'아테나', u:'http://59.30.12.195:1935/live/_definst_/ch6.stream/playlist.m3u8'},
+      {n:'아테나2 하단',                g:'아테나', u:'http://59.30.12.195:1935/live/_definst_/ch8.stream/playlist.m3u8'},
+      {n:'마운틴베이스 · 아테나 리프트', g:'아테나', u:'http://59.30.12.195:1935/live/_definst_/ch7.stream/playlist.m3u8'},
+      {n:'하이원탑 · 헤라2',            g:'헤라',   u:'http://59.30.12.195:1935/live/_definst_/ch2.stream/playlist.m3u8'},
+      {n:'밸리허브 · 헤라 리프트',      g:'헤라',   u:'http://59.30.12.195:1935/live/_definst_/ch11.stream/playlist.m3u8'},
+      {n:'밸리탑 · 빅토리아1',          g:'기타',   u:'http://59.30.12.195:1935/live/_definst_/ch9.stream/playlist.m3u8'},
+      {n:'마운틴허브 · 스노우월드',      g:'기타',   u:'http://59.30.12.195:1935/live/_definst_/ch4.stream/playlist.m3u8'},
+      {n:'밸리 베이스',                 g:'기타',   u:'http://59.30.12.195:1935/live/_definst_/ch18.stream/playlist.m3u8'}
     ]
   },
   {
@@ -1053,24 +1065,65 @@ function select(id){
   $cams.innerHTML = '';
   $stage.hidden = false;
 
-  r.cams.forEach(function(c, i){
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = c.n;
-    b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-    b.addEventListener('click', function(){ camIndex = i; markCams(); playCam(r, i); });
-    $cams.appendChild(b);
-  });
-
+  renderCams(r);
   markCams();
   playCam(r, 0);
   renderInfo(r);
   paint();
 }
 
+/* 카메라 버튼 — c.g(슬로프 묶음)가 있는 리조트만 묶음마다 한 줄로 나누고 왼쪽에 그룹 라벨을 붙입니다.
+   각 버튼의 data-ci 는 r.cams 배열 인덱스라서, 묶어 그려도 재생·상태가 원래 순서 그대로 맞습니다. */
+function camButton(r, c, i){
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.ci = String(i);
+  b.textContent = c.n;
+  b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+  b.addEventListener('click', function(){ camIndex = i; markCams(); playCam(r, i); });
+  return b;
+}
+
+function renderCams(r){
+  $cams.innerHTML = '';
+  const grouped = r.cams.some(function(c){ return !!c.g; });
+  $cams.className = grouped ? 'cams groups' : 'cams';
+
+  if (!grouped){
+    r.cams.forEach(function(c, i){ $cams.appendChild(camButton(r, c, i)); });
+    return;
+  }
+
+  /* 배열에 나온 순서대로 묶음을 만들고, 묶음 안에서는 원래 순서를 지킵니다. */
+  const order = [];
+  const groups = new Map();
+  r.cams.forEach(function(c, i){
+    const key = c.g || '기타';
+    if (!groups.has(key)){ groups.set(key, []); order.push(key); }
+    groups.get(key).push({ c: c, i: i });
+  });
+
+  order.forEach(function(key){
+    const row = document.createElement('div');
+    row.className = 'camrow';
+
+    const lab = document.createElement('span');
+    lab.className = 'glab';
+    lab.textContent = key;
+
+    const box = document.createElement('div');
+    box.className = 'camchips';
+    groups.get(key).forEach(function(it){ box.appendChild(camButton(r, it.c, it.i)); });
+
+    row.appendChild(lab);
+    row.appendChild(box);
+    $cams.appendChild(row);
+  });
+}
+
 function markCams(){
-  [...$cams.children].forEach(function(b, i){
-    const on = i === camIndex;
+  [...$cams.querySelectorAll('button')].forEach(function(b){
+    const on = Number(b.dataset.ci) === camIndex;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
