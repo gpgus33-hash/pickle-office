@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>스키장 실시간 CCTV</title>
+<title>히삼이의 스키장 실시간 CCTV</title>
 <meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주, 주요 10개 스키장 슬로프 실시간 영상과 오늘 운영 여부, 26/27 시즌 운영시간·정설시간·최근 공지.">
 <style>
   :root{
@@ -233,7 +233,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>스키장 실시간 CCTV</h1>
+    <h1>히삼이의 스키장 실시간 CCTV</h1>
     <p>주요 10개 스키장 슬로프 영상 · 오늘 운영 여부 · 26/27 시즌 운영시간 · 정설시간</p>
     <p class="preview" id="preview" hidden></p>
   </header>
@@ -819,13 +819,39 @@ function playHls(url, label, official){
     if (btn) btn.addEventListener('click', function(){ playHls(url, label, official); });
   };
 
+  /* 첫 프레임이 뜨기 전까지 검정 화면 대신 안내를 덮어 둡니다.
+     오버레이는 video 위에 얹히는 별도 레이어라 video를 지우지 않습니다. */
+  const load = document.createElement('div');
+  load.className = 'overlay show';
+  load.innerHTML = '<div><strong>' + esc(label) + '</strong><p id="loadmsg">영상을 불러오는 중…</p></div>';
+  $stage.appendChild(load);
+  const msg = load.querySelector('#loadmsg');
+  let shown = false;
+  const reveal = function(){
+    if (shown) return;
+    shown = true;
+    clearTimeout(t1); clearTimeout(t2);
+    if (load.parentNode) load.parentNode.removeChild(load);
+  };
+  const t1 = setTimeout(function(){ if (!shown && msg) msg.textContent = '고화질 영상이라 조금 더 걸려요…'; }, 7000);
+  const t2 = setTimeout(function(){ if (!shown && msg) msg.textContent = '계속 기다리고 있어요…'; }, 18000);
+  v.addEventListener('loadeddata', reveal);
+  v.addEventListener('playing', reveal);
+
   const nativeHls = v.canPlayType('application/vnd.apple.mpegurl');
   if (window.Hls && window.Hls.isSupported()){
     hls = new window.Hls({
-      lowLatencyMode: true,
-      liveSyncDurationCount: 3,
-      manifestLoadingTimeOut: 12000,
-      manifestLoadingMaxRetry: 2
+      lowLatencyMode: false,
+      manifestLoadingTimeOut: 15000,
+      manifestLoadingMaxRetry: 3,
+      manifestLoadingRetryDelay: 800,
+      levelLoadingTimeOut: 15000,
+      fragLoadingTimeOut: 30000,
+      fragLoadingMaxRetry: 3,
+      fragLoadingRetryDelay: 800,
+      liveSyncDurationCount: 2,
+      maxBufferLength: 30,
+      backBufferLength: 30
     });
     hls.loadSource(url);
     hls.attachMedia(v);
