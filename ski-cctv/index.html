@@ -93,6 +93,7 @@
     background:#0E0E0D;color:#E9E6E1}
   .overlay.show{display:grid}
   .overlay p{margin:0;font-size:13px;line-height:1.75;color:#C9C4BC}
+  .overlay p.hint{margin-top:5px;font-size:12px;line-height:1.7;color:#9A948C}
   .overlay strong{display:block;font-size:14px;font-weight:500;color:#F2EFEA;margin-bottom:7px}
   .overlay button{margin-top:16px;appearance:none;background:transparent;border:1px solid #4A4640;color:#E9E6E1;
     font:inherit;font-size:12.5px;padding:8px 16px;border-radius:999px;cursor:pointer}
@@ -823,18 +824,16 @@ function playHls(url, label, official){
      오버레이는 video 위에 얹히는 별도 레이어라 video를 지우지 않습니다. */
   const load = document.createElement('div');
   load.className = 'overlay show';
-  load.innerHTML = '<div><strong>' + esc(label) + '</strong><p id="loadmsg">영상을 불러오는 중…</p></div>';
+  load.innerHTML = '<div><strong>' + esc(label) + '</strong>' +
+    '<p>영상을 불러오는 중…</p>' +
+    '<p class="hint">(고화질이라 오래 걸려요 ㅠㅠ 잠시만 기달려주세용 ㅠㅠㅠ)</p></div>';
   $stage.appendChild(load);
-  const msg = load.querySelector('#loadmsg');
   let shown = false;
   const reveal = function(){
     if (shown) return;
     shown = true;
-    clearTimeout(t1); clearTimeout(t2);
     if (load.parentNode) load.parentNode.removeChild(load);
   };
-  const t1 = setTimeout(function(){ if (!shown && msg) msg.textContent = '고화질 영상이라 조금 더 걸려요…'; }, 7000);
-  const t2 = setTimeout(function(){ if (!shown && msg) msg.textContent = '계속 기다리고 있어요…'; }, 18000);
   v.addEventListener('loadeddata', reveal);
   v.addEventListener('playing', reveal);
 
@@ -1097,7 +1096,9 @@ function playCam(r, i){
 function playMuju(r, c){
   clearStage();
   const label = r.name + ' · ' + c.n;
-  overlay('<div><strong>' + esc(label) + '</strong><p>영상을 불러오는 중…</p></div>');
+  overlay('<div><strong>' + esc(label) + '</strong>' +
+    '<p>영상을 불러오는 중…</p>' +
+    '<p class="hint">(고화질이라 오래 걸려요 ㅠㅠ 잠시만 기달려주세용 ㅠㅠㅠ)</p></div>');
   fetch(PROXY + '/api/muju?cam=' + c.cam)
     .then(function(res){ return res.json(); })
     .then(function(j){
