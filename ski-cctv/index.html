@@ -729,6 +729,7 @@ const RESORTS = [
     hoursSrc:'https://golf.edenvalley.co.kr/Club/view.asp?location=06',
     noticeAll:'https://edenvalley.co.kr/Inc_board/inc_list.asp?ConfigPID=1',
     notices:[],
+    cams:[],
     /* 리조트 측 RTSP 중계가 끊겨 공식 웹캠도 검정 화면만 나옵니다 — 무대에는 안내와 공식 링크만 */
     nocam:{
       title:'26/27 시즌 개장 전 · 리조트 공식 웹캠 송출 대기 중',
@@ -1326,18 +1327,18 @@ function camButton(r, c, i){
 
 function renderCams(r){
   $cams.innerHTML = '';
-  const grouped = r.cams.some(function(c){ return !!c.g; });
+  const grouped = (r.cams || []).some(function(c){ return !!c.g; });
   $cams.className = grouped ? 'cams groups' : 'cams';
 
   if (!grouped){
-    r.cams.forEach(function(c, i){ $cams.appendChild(camButton(r, c, i)); });
+    (r.cams || []).forEach(function(c, i){ $cams.appendChild(camButton(r, c, i)); });
     return;
   }
 
   /* 배열에 나온 순서대로 묶음을 만들고, 묶음 안에서는 원래 순서를 지킵니다. */
   const order = [];
   const groups = new Map();
-  r.cams.forEach(function(c, i){
+  (r.cams || []).forEach(function(c, i){
     const key = c.g || '기타';
     if (!groups.has(key)){ groups.set(key, []); order.push(key); }
     groups.get(key).push({ c: c, i: i });
