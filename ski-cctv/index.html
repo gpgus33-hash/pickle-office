@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>히삼이의 스키장 실시간 CCTV</title>
-<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주, 주요 10개 스키장 슬로프 실시간 영상과 오늘 운영 여부, 26/27 시즌 운영시간·정설시간·최근 공지.">
+<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주·에덴밸리·비발디파크, 주요 12개 스키장 슬로프 실시간 영상과 오늘 운영 여부, 26/27 시즌 운영시간·정설시간·최근 공지.">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-HXCNTK1YEW"></script>
 <script>
@@ -53,10 +53,12 @@
   /* resort selector: every resort visible, no horizontal scroll */
   .resorts{
     display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(6,minmax(0,1fr));
     gap:8px;
     margin-top:24px;
   }
+  /* 11곳이라 마지막 줄에 한 칸이 남습니다 — 마지막 버튼이 그 칸까지 채웁니다 */
+  .resorts button:last-child:nth-child(odd){grid-column:span 2}
   .resorts button{
     appearance:none;
     width:100%;
@@ -65,7 +67,7 @@
     border-radius:11px;
     padding:11px 6px;
     font:inherit;
-    font-size:13px;
+    font-size:12.5px;
     line-height:1.25;
     color:var(--ink-2);
     cursor:pointer;
@@ -86,12 +88,22 @@
   .resorts .dot.live[data-k="deep"]{background:#8B7AB4}
 
   /* resort head */
-  .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:28px 0 12px}
+  .rhead{display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;margin:28px 0 12px;flex-wrap:wrap}
+  .rtitle{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;min-width:0}
   .rname{font-size:16px;font-weight:600;letter-spacing:-0.02em}
-  .rmeta{font-size:12.5px;color:var(--muted);font-weight:400;margin-left:9px}
+  .rmeta{font-size:12.5px;color:var(--muted);font-weight:400}
   .rlink{flex:0 0 auto;font-size:12px;color:var(--muted);text-decoration:none;
     border-bottom:1px solid var(--line-2);padding-bottom:1px;margin-left:auto}
   .rlink:hover{color:var(--ink)}
+
+  /* 실시간 날씨 · 기상특보 — 스키장 이름 옆에 작게 */
+  .wx{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px}
+  .wchip{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:500;letter-spacing:-0.01em;
+    color:var(--ink-2);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 8px 2px}
+  .wchip i{font-style:normal;font-size:11px;line-height:1;margin-top:-1px}
+  .wbadge{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;letter-spacing:-0.01em;
+    padding:1px 8px 2px;border-radius:999px;background:#FBF1DC;border:1px solid #EADFC6;color:#6C5726;white-space:nowrap}
+  .wbadge[data-lv="경보"]{background:#FBEAE4;border-color:#EFCBBE;color:#8C3E26}
 
   /* stage */
   .stage{position:relative;width:100%;aspect-ratio:16/9;background:#0E0E0D;border-radius:var(--r);overflow:hidden;isolation:isolate}
@@ -288,7 +300,7 @@
 <div class="wrap">
   <header>
     <h1>히삼이의 스키장 실시간 CCTV</h1>
-    <p>주요 10개 스키장 슬로프 영상 · 오늘 운영 여부 · 26/27 시즌 운영시간 · 정설시간</p>
+    <p>주요 12개 스키장 슬로프 영상 · 오늘 운영 여부 · 26/27 시즌 운영시간 · 정설시간</p>
     <p class="preview" id="preview" hidden></p>
   </header>
 
@@ -701,6 +713,66 @@ const RESORTS = [
       {n:'커넥션',                cam:'11'},
       {n:'만선하우스',            cam:'01'}
     ]
+  },
+  {
+    id:'eden', name:'에덴밸리리조트', region:'경남 양산',
+    official:'https://www.edenvalley.co.kr/Customer/webcam.asp',
+    sched:[
+      {k:'주간', s:'10:00', e:'16:30'},
+      {k:'정설', s:'16:30', e:'18:00'},
+      {k:'야간', s:'18:00', e:'22:00'},
+      {k:'심야', text:'미운영'}
+    ],
+    closed:{always:true, pre:true, why:'26/27 시즌 아직 개장하지 않았습니다. 개장일은 추후 공식 공지 예정입니다.'},
+    todayNote:'아직 개장 전입니다. 26/27 시즌 개장일 미정 — 추후 공식 공지 예정',
+    hoursNote:'위 시간표는 개장 후 기준(공식 26/27 운영시간: 주간 10:00~16:30 / 정설 16:30~18:00 / 야간 18:00~22:00 / 심야 미운영)',
+    hoursSrc:'https://golf.edenvalley.co.kr/Club/view.asp?location=06',
+    noticeAll:'https://edenvalley.co.kr/Inc_board/inc_list.asp?ConfigPID=1',
+    notices:[],
+    /* 리조트 측 RTSP 중계가 끊겨 공식 웹캠도 검정 화면만 나옵니다 — 무대에는 안내와 공식 링크만 */
+    nocam:{
+      title:'26/27 시즌 개장 전 · 리조트 공식 웹캠 송출 대기 중',
+      body:'아직 개장 전이라 공식 웹캠도 영상이 나오지 않습니다.\n개장하면 이 자리에 슬로프 영상이 바로 뜨도록 붙여 둘게요!',
+      linkLabel:'공식 웹캠 열기',
+      link:'https://www.edenvalley.co.kr/Customer/webcam.asp'
+    }
+  },
+  {
+    id:'vivaldi', name:'비발디파크', region:'강원 홍천',
+    official:'https://www.sonohotelsresorts.com/skiboard',
+    sched:[
+      {k:'주간', s:'09:00', e:'17:30'},
+      {k:'정설', s:'17:30', e:'19:00'},
+      {k:'야간', s:'19:00', e:'23:00'},
+      {k:'심야', text:'12/18~ 23:00–03:00'}
+    ],
+    closed:{from:'2026-12-08', why:'기상 여건으로 설질 유지가 어려워 12/8부터 스키장·스노위랜드 운영을 임시 중단했습니다. 재개 일정은 추후 공지 예정입니다 (12/7 공지).'},
+    todayNote:'12/8부터 임시 운영 중단 · 재개 일정 추후 공지',
+    hoursNote:'26/27 시즌 2026.11.27~2027.3.1 · 09:00~17:30(야간·심야 미운영 시) / 09:00~23:00(심야 미운영 시) / 09:00~익일 03:00(야간·심야 운영) · 정설 17:30~19:00(블루스·힙합·Ⅰ·Ⅱ는 17:00부터) · 심야는 12/18~ 매주 월요일 밤(23:00~화 03:00) 미운영(2027.2.8 예외) · 락 슬로프 09:00~17:00',
+    hoursSrc:'https://www.sonohotelsresorts.com/skiboard/info',
+    noticeAll:'https://www.sonohotelsresorts.com/skiboard/notice',
+    notices:[
+      ['비발디파크 스키장 슬로프 운영 안내','2026-12-01','https://www.sonohotelsresorts.com/footer/customerCenter/notice/detail/227699'],
+      ['비발디파크 스키장 이용 안내','2026-11-27','https://www.sonohotelsresorts.com/skiboard/notice'],
+      ['사업장 내 드론 비행 · 촬영 금지 안내','2026-11-20','https://www.sonohotelsresorts.com/skiboard/notice']
+    ],
+    /* 리조트 Wesp 암호화 SDK 때문에 직결 주소는 없지만, 공개 중계 플레이어(ski.atik.kr)를 iframe으로 재생 */
+    atik:true,
+    cams:[
+      {n:'발라드 상단',  ch:11, sn:'TD0314A17496'},
+      {n:'발라드 하단',  ch:2,  sn:'TW0014A15451'},
+      {n:'재즈 상단',    ch:4,  sn:'XU0121A37907'},
+      {n:'재즈 하단',    ch:1,  sn:'TW0014A15451'},
+      {n:'테크노 상단',  ch:2,  sn:'XU0121A37904'},
+      {n:'테크노 하단',  ch:5,  sn:'XU0121A37904'},
+      {n:'블루스',        ch:4,  sn:'TW0014A15451'},
+      {n:'레게',          ch:10, sn:'TD0314A17496'},
+      {n:'펑키 하단',    ch:8,  sn:'XU0121A37904'},
+      {n:'힙합',          ch:6,  sn:'TW0014A15451'},
+      {n:'스노위랜드1',   ch:16, sn:'TD0314A17496'},
+      {n:'스노위랜드2',   ch:12, sn:'TD0314A17496'},
+      {n:'스노위랜드3',   ch:2,  sn:'TD0314A17496'}
+    ]
   }
 ];
 
@@ -1041,7 +1113,63 @@ function loadNotices(r){
     .catch(function(){});
 }
 
-/* ---------- 지금 상태 그리기 (1분마다) ---------- */
+/* ---------- 실시간 날씨 · 기상특보 (중계 서버 /api/weather, 10분 캐시) ---------- */
+const WX_TTL = 10 * 60 * 1000;
+const wxState = { at: 0, data: null, loading: false };
+
+const WMO = [[0,'☀️'],[1,'🌤️'],[2,'🌤️'],[3,'☁️'],[45,'🌫️'],[48,'🌫️'],[51,'🌦️'],[53,'🌦️'],[55,'🌦️'],
+  [56,'🌧️'],[57,'🌧️'],[61,'🌧️'],[63,'🌧️'],[65,'🌧️'],[66,'🌧️'],[67,'🌧️'],[71,'❄️'],[73,'❄️'],[75,'❄️'],
+  [77,'❄️'],[80,'🌦️'],[81,'🌧️'],[82,'🌧️'],[85,'❄️'],[86,'❄️'],[95,'⛈️'],[96,'⛈️'],[99,'⛈️']];
+function wmoIcon(code){
+  let out = '☁️';
+  for (let i = 0; i < WMO.length; i++) if (code >= WMO[i][0]) out = WMO[i][1];
+  return out;
+}
+
+try{
+  const sc = JSON.parse(sessionStorage.getItem('skiwx') || 'null');
+  if (sc && sc.at && Date.now() - sc.at < WX_TTL){ wxState.at = sc.at; wxState.data = sc.data; }
+}catch(e){}
+
+function loadWeather(){
+  if (wxState.loading) return;
+  if (wxState.data && Date.now() - wxState.at < WX_TTL){ paintWeather(); return; }
+  wxState.loading = true;
+  const done = function(){ wxState.loading = false; };
+  fetch(PROXY + '/api/weather')
+    .then(function(res){ return res.ok ? res.json() : null; })
+    .then(function(j){
+      if (!j || !j.resorts) return;
+      wxState.data = j.resorts;
+      wxState.at = Date.now();
+      try{ sessionStorage.setItem('skiwx', JSON.stringify({ at: wxState.at, data: j.resorts })); }catch(e){}
+      paintWeather();
+    })
+    .then(done, done);
+}
+
+function paintWeather(){
+  const $wx = document.getElementById('wx');
+  if (!$wx) return;
+  const w = wxState.data && wxState.data[current];
+  if (!w){ $wx.innerHTML = ''; return; }
+
+  let html = '';
+  if (typeof w.t === 'number'){
+    const t = Math.round(w.t);
+    const at = w.at ? String(w.at).slice(11, 16) : '';
+    html += '<span class="wchip" title="지금 기온 ' + t + '°C' + (at ? ' · Open-Meteo ' + esc(at) + ' 기준' : '') + '">' +
+      '<i>' + wmoIcon(w.code) + '</i>' + t + '°</span>';
+  }
+  if (w.warning){
+    const wn = w.warning;
+    html += '<span class="wbadge" data-lv="' + esc(wn.level) + '" title="기상청 ' + esc(wn.type + wn.level) +
+      (wn.since ? ' · ' + esc(wn.since) + ' 발효' : '') + '">⚠️ ' + esc(wn.type + wn.level) + '</span>';
+  }
+  $wx.innerHTML = html;
+}
+
+/* ---------- 지금 상태 그리기 (1분마디) ---------- */
 function paint(){
   const r = RESORTS.filter(function(x){ return x.id === current; })[0];
   if (!r) return;
@@ -1158,8 +1286,9 @@ function select(id){
   }
 
   $rhead.innerHTML =
-    '<div><span class="rname">' + esc(r.name) + '</span>' +
-    '<span class="rmeta">' + esc(r.region) + '</span></div>' +
+    '<div class="rtitle"><span class="rname">' + esc(r.name) + '</span>' +
+    '<span class="rmeta">' + esc(r.region) + '</span>' +
+    '<span class="wx" id="wx"></span></div>' +
     '<a class="rlink" href="' + esc(r.official) + '" target="_blank" rel="noopener">공식 페이지</a>';
 
   $cams.innerHTML = '';
@@ -1167,9 +1296,20 @@ function select(id){
 
   renderCams(r);
   markCams();
-  playCam(r, 0);
+  if (r.nocam) showNoCam(r);
+  else playCam(r, 0);
   renderInfo(r);
   paint();
+  paintWeather();
+}
+
+/* 송출이 끊긴 리조트(에덴밸리) — 무대에는 안내와 공식 링크만 깔끔하게 */
+function showNoCam(r){
+  clearStage();
+  overlay('<div><strong>' + esc(r.nocam.title) + '</strong>' +
+    '<p>' + esc(r.nocam.body).replace(/\n/g, '<br>') + '</p>' +
+    '<p style="margin-top:12px"><a href="' + esc(r.nocam.link) + '" target="_blank" rel="noopener">' +
+      esc(r.nocam.linkLabel) + ' ↗</a></p></div>');
 }
 
 /* 카메라 버튼 — c.g(슬로프 묶음)가 있는 리조트만 묶음마다 한 줄로 나누고 왼쪽에 그룹 라벨을 붙입니다.
@@ -1231,7 +1371,10 @@ function markCams(){
 
 function playCam(r, i){
   const c = r.cams[i];
-  if (r.embed){
+  if (r.atik){
+    /* 비발디: Wesp로 잠긴 원본 대신 공개 중계 플레이어를 iframe으로 */
+    playIframe('https://ski.atik.kr/vivaldi.html?channel=' + c.ch + '&serial=' + c.sn + '&autoplay=true');
+  } else if (r.embed){
     playIframe(r.embed + c.u + '&playOrder=hls');
   } else if (r.yt){
     playIframe('https://www.youtube.com/embed/' + r.yt +
@@ -1286,6 +1429,10 @@ const startId = (function(){
 })();
 select(startId);
 setupPreviewBanner();
+
+/* 동영상 위 날씨·특보 — 처음 한 번 받고 10분마다 다시 */
+loadWeather();
+setInterval(loadWeather, WX_TTL);
 
 /* 중계 서버(hls.js) 미리 깨우기 — 첫 화면(모나용평, 중계 없이 바로 재생)을 보는 동안
    Vercel 함수를 백그라운드로 호출해 콜드 스타트를 없앱니다.
