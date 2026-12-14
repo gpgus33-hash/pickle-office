@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>히삼이의 스키장 실시간 CCTV</title>
 <meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주, 주요 10개 스키장 슬로프 실시간 영상과 오늘 운영 여부, 26/27 시즌 운영시간·정설시간·최근 공지.">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HXCNTK1YEW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HXCNTK1YEW');
+</script>
 <style>
   :root{
     --bg:#F7F5F2;
@@ -1143,6 +1151,11 @@ function select(id){
 
   const r = RESORTS.filter(function(x){ return x.id === id; })[0];
   if (!r) return;
+
+  /* 어느 스키장을 많이 보는지 GA4 리포트에 남깁니다 (태그가 없으면 조용히 넘어감) */
+  if (typeof gtag === 'function') {
+    gtag('event', 'select_resort', { resort_id: r.id, resort_name: r.name });
+  }
 
   $rhead.innerHTML =
     '<div><span class="rname">' + esc(r.name) + '</span>' +
