@@ -120,6 +120,13 @@
   .overlay button:hover{border-color:#8A857E}
   .overlay a{color:#E9E6E1;text-decoration:none;border-bottom:1px solid #4A4640;padding-bottom:1px}
 
+  /* 오투리조트 공홈 웹캠 서버 오류 안내 — 동영상 바로 위 얇은 안내 줄 */
+  .stage-note{display:flex;align-items:flex-start;gap:7px;margin:0 0 10px;padding:9px 11px;
+    background:var(--soft);border:1px solid var(--line);border-radius:10px;
+    font-size:12px;line-height:1.65;letter-spacing:-0.01em;color:var(--muted)}
+  .stage-note[hidden]{display:none}
+  .stage-note em{font-style:normal;font-weight:600;color:var(--ink-2)}
+
   /* camera chips */
   .cams{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   .cams button{appearance:none;background:var(--surface);border:1px solid var(--line);color:var(--ink-2);
@@ -308,6 +315,9 @@
 
   <section>
     <div class="rhead" id="rhead" aria-live="polite"></div>
+    <div class="stage-note" id="stageNote" hidden>
+      <span><em>안내</em> · 현재 오투리조트 공식 홈페이지 웹캠 서버 오류로, 스키하우스 외 일부 슬로프 카메라는 공홈에서도 재생되지 않습니다.</span>
+    </div>
     <div class="stage" id="stage"></div>
     <div class="cams" id="cams"></div>
     <div class="info" id="info"></div>
@@ -929,6 +939,7 @@ function liveState(r, d){
 /* ===== DOM ===== */
 const $resorts = document.getElementById('resorts');
 const $rhead   = document.getElementById('rhead');
+const $stageNote = document.getElementById('stageNote');
 const $stage   = document.getElementById('stage');
 const $cams    = document.getElementById('cams');
 const $info    = document.getElementById('info');
@@ -1291,6 +1302,9 @@ function select(id){
     '<span class="rmeta">' + esc(r.region) + '</span>' +
     '<span class="wx" id="wx"></span></div>' +
     '<a class="rlink" href="' + esc(r.official) + '" target="_blank" rel="noopener">공식 페이지</a>';
+
+  /* 공홈 웹캠 서버 오류 안내는 오투리조트에서만 */
+  $stageNote.hidden = (r.id !== 'o2');
 
   $cams.innerHTML = '';
   $stage.hidden = false;
