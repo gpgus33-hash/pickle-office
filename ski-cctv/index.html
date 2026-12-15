@@ -950,6 +950,51 @@ let camIndex = 0;
 let hls = null;
 const noticeCache = new Map();
 
+/* ---------- 중계 서버 상태 ----------
+   하이원·오투·무주는 원본이 HTTP라 HTTPS 페이지에서 중계 서버를 거쳐야 재생됩니다.
+   중계 서버가 응답하지 않으면 이 세 곳 영상은 하나도 재생되지 않으므로 상태를 확인해
+   무대 위에 안내를 띄웁니다. 서버가 돌아오면 안내는 다음 확인에서 스스로 사라집니다. */
+const RELAY_TTL = 3 * 60 * 1000;
+const relay = { ok: null, at: 0, busy: false };
+
+function currentResort(){
+  return RESORTS.filter(function(x){ return x.id === current; })[0];
+}
+
+function paintStageNote(r){
+  const msg = stageNoteText(r);
+  $stageNote.innerHTML = msg ? '<span>' + msg + '</span>' : '';
+  $stageNote.hidden = !msg;
+}
+
+function stageNoteText(r){
+  if (!r) return '';
+  if ((r.proxy || r.muju) && relay.ok === false){
+    return '<em>안내</em> · 지금 중계 서버가 일시 중단되어 ' + esc(r.name) +
+      ' 영상이 재생되지 않습니다. 영상 자리의 <b>공식 웹캠에서 보기</b>로 확인해 주세요. 서버가 복구되면 안내가 사라집니다.';
+  }
+  if (r.id === 'o2'){
+    return '<em>안내</em> · 현재 오투리조트 공식 홈페이지 웹캠 서버 오류로, 스키하우스 외 일부 슬로프 카메라는 공홈에서도 재생되지 않습니다.';
+  }
+  return '';
+}
+
+function checkRelay(force){
+  if (relay.busy) return;
+  if (!force && relay.at && Date.now() - relay.at < RELAY_TTL) return;
+  relay.busy = true;
+  fetch(PROXY + '/api/hls?ping=1', { cache: 'no-store' })
+    .then(function(res){ return !!res.ok; })
+    .catch(function(){ return false; })
+    .then(function(ok){
+      relay.busy = false;
+      const before = relay.ok;
+      relay.ok = ok;
+      relay.at = Date.now();
+      if (before !== ok && current) paintStageNote(currentResort());
+    });
+}
+
 /* ---------- resort grid ---------- */
 function renderResorts(){
   $resorts.innerHTML = '';
@@ -999,14 +1044,17 @@ function playHls(url, label, official){
 
   const fail = function(){
     $stage.innerHTML = '';
+    const down = (relay.ok === false);
     const d = overlay(
       '<div><strong>' + esc(label) + '</strong>' +
-      '<p>영상을 불러오지 못했습니다.<br>잠시 뒤 다시 시도해 주세요.</p>' +
+      '<p>' + (down
+        ? '지금 중계 서버가 일시 중단 상태라 이 영상은 재생되지 않습니다.<br>공식 웹캠에서 확인해 주세요.'
+        : '영상을 불러오지 못했습니다.<br>잠시 뒤 다시 시도해 주세요.') + '</p>' +
       (official ? '<p style="margin-top:10px"><a href="' + esc(official) + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' : '') +
-      '<button type="button" id="retry">다시 연결</button></div>'
+      '<button type="button" id="retry">' + (down ? '상태 다시 확인' : '다시 연결') + '</button></div>'
     );
     const btn = d.querySelector('#retry');
-    if (btn) btn.addEventListener('click', function(){ playHls(url, label, official); });
+    if (btn) btn.addEventListener('click', function(){ checkRelay(true); playHls(url, label, official); });
   };
 
   /* 첫 프레임이 뜨기 전까지 검정 화면 대신 안내를 덮어 둡니다.
@@ -1304,8 +1352,9 @@ function select(id){
     '<span class="wx" id="wx"></span></div>' +
     '<a class="rlink" href="' + esc(r.official) + '" target="_blank" rel="noopener">공식 페이지</a>';
 
-  /* 공홈 웹캠 서버 오류 안내는 오투리조트에서만 */
-  $stageNote.hidden = (r.id !== 'o2');
+  /* 중계 서버 상태를 먼저 확인해 두고, 그에 맞는 안내를 무대 위에 띄웁니다 */
+  checkRelay(false);
+  paintStageNote(r);
 
   $cams.innerHTML = '';
   $stage.hidden = false;
@@ -1313,6 +1362,7 @@ function select(id){
   renderCams(r);
   markCams();
   if (r.nocam) showNoCam(r);
+  else if ((r.proxy || r.muju) && relay.ok === null) waitThenPlay(r, 0);
   else playCam(r, 0);
   renderInfo(r);
   paint();
@@ -1387,6 +1437,11 @@ function markCams(){
 
 function playCam(r, i){
   const c = r.cams[i];
+  /* 중계 서버가 꺼져 있으면 45초를 기다리게 하지 않고 바로 안내합니다 */
+  if ((r.proxy || r.muju) && relay.ok === false){
+    showRelayDown(r, c);
+    return;
+  }
   if (r.atik){
     /* 비발디: Wesp로 잠긴 원본 대신 공개 중계 플레이어를 iframe으로 */
     playIframe('https://ski.atik.kr/vivaldi.html?channel=' + c.ch + '&serial=' + c.sn + '&autoplay=true');
@@ -1402,6 +1457,34 @@ function playCam(r, i){
   } else {
     playHls(c.u, r.name + ' · ' + c.n, r.official);
   }
+}
+
+/* 중계 서버 판정이 아직 없을 때 — 잠깐(최대 4초) 기다렸다가 재생을 시작합니다.
+   판정이 없는데 바로 틀면 중계 서버가 꺼져 있을 때 45초를 기다리게 됩니다. */
+function waitThenPlay(r, i){
+  clearStage();
+  overlay('<div><strong>' + esc(r.name) + '</strong><p>영상을 불러오는 중…</p></div>');
+  const t0 = Date.now();
+  (function poll(){
+    if (relay.ok !== null || Date.now() - t0 > 4000){ playCam(r, i); return; }
+    setTimeout(poll, 150);
+  })();
+}
+
+/* 중계 서버가 멈춰 있을 때의 무대 안내 */
+function showRelayDown(r, c){
+  clearStage();
+  const label = r.name + ' · ' + c.n;
+  const d = overlay('<div><strong>' + esc(label) + '</strong>' +
+    '<p>지금 중계 서버가 일시 중단 상태라 이 영상은 재생되지 않습니다.<br>공식 웹캠에서 확인해 주세요.</p>' +
+    '<p class="hint">(리조트가 아니라 중계 서버 쪽 문제라 복구되면 자동으로 다시 재생됩니다)</p>' +
+    '<p style="margin-top:10px"><a href="' + esc(r.official) + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' +
+    '<button type="button" id="retry">상태 다시 확인</button></div>');
+  const btn = d.querySelector('#retry');
+  if (btn) btn.addEventListener('click', function(){
+    checkRelay(true);
+    setTimeout(function(){ playCam(r, camIndex); }, 900);
+  });
 }
 
 /* 무주: 공홈 팝업에서 받은 최신 서명 URL을 중계 서버에 물어 재생 */
@@ -1458,6 +1541,9 @@ setTimeout(function(){
 }, 0);
 
 setInterval(function(){ if (!view().preview) paint(); }, 60000);
+
+/* 중계 서버가 꺼져 있는 동안에는 3분마디로 다시 확인해, 복구되면 안내를 자동으로 지웁니다 */
+setInterval(function(){ if (relay.ok === false) checkRelay(false); }, 60000);
 </script>
 </body>
 </html>
