@@ -370,7 +370,7 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
 /* 일반 HTTP로만 송출되는 리조트 영상을 HTTPS 페이지에서 재생하기 위한 중계 서버 */
-const PROXY = 'https://ski-cctv-proxy.vercel.app';
+const PROXY = 'https://ski-cctv-proxy.hisam-ski.workers.dev';
 function proxyUrl(u){ return PROXY + '/api/hls?u=' + encodeURIComponent(u); }
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
@@ -1534,7 +1534,7 @@ loadWeather();
 setInterval(loadWeather, WX_TTL);
 
 /* 중계 서버(hls.js) 미리 깨우기 — 첫 화면(모나용평, 중계 없이 바로 재생)을 보는 동안
-   Vercel 함수를 백그라운드로 호출해 콜드 스타트를 없앱니다.
+   중계 서버를 백그라운드로 호출해 첫 스트림 요청을 빠르게 만듭니다.
    ?ping=1 은 원본 스트림을 건드리지 않고 204로 조용히 답하도록 중계 서버에 넣어 둔 경량 워밍업입니다. */
 setTimeout(function(){
   fetch(PROXY + '/api/hls?ping=1', { cache: 'no-store' }).catch(function(){});
