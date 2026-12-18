@@ -272,7 +272,7 @@
   .item:hover{border-color:var(--line-2);background:#FCFBF9}
   .item .thumb{flex:0 0 auto;width:40px;height:40px;border-radius:9px;overflow:hidden;background:var(--soft)}
   .item .thumb img{display:block;width:100%;height:100%;object-fit:cover}
-  .item .ibody{flex:1 1 auto;min-width:0;line-height:1.5}
+  .item .ibody{flex:1 1 auto;min-width:0;line-height:1.5;word-break:keep-all}
   .item .ik{display:inline-block;vertical-align:1px;margin:0 6px 0 0;font-size:10.5px;font-weight:600;line-height:1.5;
     color:#6C5726;background:#F7EFDD;border:1px solid #EADFC6;border-radius:6px;padding:0 6px;white-space:nowrap}
   .item .iname{display:inline;margin:0;font-size:12.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
@@ -317,6 +317,7 @@
     .item .ik{margin:0 5px 0 0;font-size:10px;padding:0 5px;vertical-align:1px}
     .item .iname{font-size:12px}
     .item .iprice{margin-left:5px;font-size:11.5px}
+    .item .iprice span{display:none}
     .item .ibtn{font-size:11px;padding:5px 8px;border-radius:7px}
     .disclosure{margin-top:11px}
     .today{padding:11px 12px}
