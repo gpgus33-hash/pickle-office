@@ -50,6 +50,25 @@
     background:#F7EFDD;border:1px solid #EADFC6;border-radius:8px;padding:6px 10px}
   .preview[hidden]{display:none}
 
+  /* 상단 1줄 슬림 방한템 배너 (쿠팡 파트너스) */
+  .topdeal{margin-top:18px}
+  .topdeal .td{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);
+    border-radius:11px;padding:8px 12px 8px 9px;text-decoration:none;color:var(--ink);
+    transition:border-color .15s,background .15s}
+  .topdeal .td:hover{border-color:var(--line-2);background:#FCFBF9}
+  .topdeal .td-thumb{flex:0 0 auto;width:30px;height:30px;border-radius:8px;overflow:hidden;background:var(--soft)}
+  .topdeal .td-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+  .topdeal .td-txt{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 7px;min-width:0;flex:1 1 auto}
+  .topdeal .td-k{flex:0 0 auto;font-size:10.5px;font-weight:600;line-height:1.5;color:#6C5726;
+    background:#F7EFDD;border:1px solid #EADFC6;border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .topdeal .td-n{font-size:12.5px;font-weight:500;color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
+  .topdeal .td-p{flex:0 0 auto;font-size:12px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .topdeal .td-go{flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--ink);background:var(--soft);
+    border:1px solid var(--line);border-radius:8px;padding:5px 9px;white-space:nowrap;
+    transition:background .15s,border-color .15s,color .15s}
+  .topdeal .td:hover .td-go{background:var(--ink);border-color:var(--ink);color:#FFF}
+  .topdeal .td-disc{margin:6px 2px 0;font-size:10.5px;line-height:1.5;color:var(--muted);letter-spacing:-.01em}
+
   /* resort selector: every resort visible, no horizontal scroll */
   .resorts{
     display:grid;
@@ -249,7 +268,7 @@
   .shop{margin-top:40px}
   .shop h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
   .shop .shopnote{margin:7px 0 0;font-size:12px;line-height:1.65;color:var(--muted)}
-  .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+  .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
   .item{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
     border-radius:var(--r);overflow:hidden;transition:border-color .15s}
   .item:hover{border-color:var(--line-2)}
@@ -273,6 +292,15 @@
   @media (max-width:560px){
     header{padding-top:34px}
     h1{font-size:18px}
+    .topdeal{margin-top:14px}
+    .topdeal .td{gap:8px;padding:7px 9px 7px 7px}
+    .topdeal .td-thumb{width:26px;height:26px;border-radius:7px}
+    .topdeal .td-txt{gap:1px 6px}
+    .topdeal .td-k{font-size:10px;padding:0 5px}
+    .topdeal .td-n{font-size:12px}
+    .topdeal .td-p{font-size:11.5px}
+    .topdeal .td-go{font-size:11px;padding:5px 8px;border-radius:7px}
+    .topdeal .td-disc{font-size:10.5px;margin-top:5px}
     .resorts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:20px}
     .resorts button{padding:11px 9px;font-size:12.5px}
     .rhead{margin-top:22px;flex-wrap:wrap}
@@ -311,6 +339,15 @@
     <p class="preview" id="preview" hidden></p>
   </header>
 
+  <aside class="topdeal" aria-label="쿠팡 파트너스 추천 상품">
+    <a class="td" href="https://link.coupang.com/a/jpsTNAPkHI" target="_blank" rel="noopener noreferrer">
+      <span class="td-thumb"><img src="images/warm-patch.jpg" alt="하루온 붙이는 핫팩" width="480" height="480" loading="lazy" decoding="async"></span>
+      <span class="td-txt"><span class="td-k">스키장 가기 전 필수</span><span class="td-n">하루온 붙이는 핫팩 20개입</span><span class="td-p">7,980원</span></span>
+      <span class="td-go">쿠팡에서 보기 ↗</span>
+    </a>
+    <p class="td-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </aside>
+
   <nav class="resorts" id="resorts" aria-label="스키장 선택"></nav>
 
   <section>
@@ -325,17 +362,8 @@
 
   <section class="shop" aria-labelledby="shop-title">
     <h2 id="shop-title">스키장 가기 전 챙길 방한템</h2>
-    <p class="shopnote">슬로프에서 손이 시려울 때 바로 꺼내 쓰는 3가지예요. 가격은 쿠팡 기준 참고가입니다.</p>
+    <p class="shopnote">슬로프에서 손이 시려울 때 바로 꺼내 쓰는 2가지예요. 가격은 쿠팡 기준 참고가입니다.</p>
     <div class="items">
-      <div class="item">
-        <div class="thumb"><img src="images/warm-patch.jpg" alt="하루온 붙이는 핫팩" width="480" height="480" loading="lazy" decoding="async"></div>
-        <div class="ibody">
-          <p class="ik">허리·배 부착용</p>
-          <h3 class="iname">하루온 붙이는 핫팩 50g (20개입)</h3>
-          <p class="iprice">7,980원 <span>참고가</span></p>
-        </div>
-        <a class="ibtn" href="https://link.coupang.com/a/jpsTNAPkHI" target="_blank" rel="noopener noreferrer">쿠팡에서 보기 ↗</a>
-      </div>
       <div class="item">
         <div class="thumb"><img src="images/mini-hotpack.jpg" alt="조구만 미니 핫팩 30g" width="480" height="480" loading="lazy" decoding="async"></div>
         <div class="ibody">
