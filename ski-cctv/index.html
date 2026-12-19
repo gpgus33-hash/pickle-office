@@ -1110,6 +1110,9 @@ function playHls(url, label, official){
 
   const nativeHls = v.canPlayType('application/vnd.apple.mpegurl');
   if (window.Hls && window.Hls.isSupported()){
+    /* 하이원(59.30.12.195:1935)은 플레이리스트 창이 3개(약 30초)뿐이라 시작 지점을 창 맨 앞으로 당기고(liveSyncDurationCount 3)
+       버퍼를 넉넉히 60초 잡습니다. 다른 리조트는 기존 설정 그대로 둡니다. */
+    const h1 = url.indexOf('59.30.12.195') >= 0;
     hls = new window.Hls({
       lowLatencyMode: false,
       manifestLoadingTimeOut: 15000,
@@ -1119,8 +1122,8 @@ function playHls(url, label, official){
       fragLoadingTimeOut: 30000,
       fragLoadingMaxRetry: 3,
       fragLoadingRetryDelay: 800,
-      liveSyncDurationCount: 3,
-      maxBufferLength: 60,
+      liveSyncDurationCount: h1 ? 3 : 2,
+      maxBufferLength: h1 ? 60 : 30,
       backBufferLength: 30
     });
     hls.loadSource(url);
