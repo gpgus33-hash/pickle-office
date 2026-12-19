@@ -139,7 +139,7 @@
   .overlay button:hover{border-color:#8A857E}
   .overlay a{color:#E9E6E1;text-decoration:none;border-bottom:1px solid #4A4640;padding-bottom:1px}
 
-  /* 오투리조트 공홈 웹캠 서버 오류 안내 — 동영상 바로 위 얇은 안내 줄 */
+  /* 안내 줄 — 동영상 바로 위 얇은 안내 (중계 서버 중단 등) */
   .stage-note{display:flex;align-items:flex-start;gap:7px;margin:0 0 10px;padding:9px 11px;
     background:var(--soft);border:1px solid var(--line);border-radius:10px;
     font-size:12px;line-height:1.65;letter-spacing:-0.01em;color:var(--muted)}
@@ -352,9 +352,7 @@
 
   <section>
     <div class="rhead" id="rhead" aria-live="polite"></div>
-    <div class="stage-note" id="stageNote" hidden>
-      <span><em>안내</em> · 현재 오투리조트 공식 홈페이지 웹캠 서버 오류로, 스키하우스 외 일부 슬로프 카메라는 공홈에서도 재생되지 않습니다.</span>
-    </div>
+    <div class="stage-note" id="stageNote" hidden></div>
     <div class="stage" id="stage"></div>
     <div class="cams" id="cams"></div>
     <div class="info" id="info"></div>
@@ -695,7 +693,7 @@ const RESORTS = [
   },
   {
     id:'o2', name:'오투리조트', region:'강원 태백',
-    official:'https://www.o2resort.com/GDE/webcam.jsp',
+    official:'https://www.o2resort.com/SKI/liftInfo.jsp#liftwebcam',
     sched:[
       {k:'주간', s:'09:00', e:'16:30'},
       {k:'정설', s:'16:30', e:'18:00'},
@@ -717,13 +715,13 @@ const RESORTS = [
     proxy:true,
     cams:[
       {n:'스키하우스',   u:'http://118.46.149.144:8080/ramdisk/cam0.m3u8'},
-      {n:'글로리2 상단', u:'http://118.46.149.144:8080/ramdisk/cam4.m3u8'},
-      {n:'글로리3 상단', u:'http://118.46.149.144:8080/ramdisk/cam5.m3u8'},
-      {n:'글로리3',      u:'http://118.46.149.144:8080/ramdisk/cam7.m3u8'},
-      {n:'드림2 상단',   u:'http://118.46.149.144:8080/ramdisk/cam6.m3u8'},
       {n:'오렌지',       u:'http://118.46.149.144:8080/ramdisk/cam1.m3u8'},
       {n:'버금마루',     u:'http://118.46.149.144:8080/ramdisk/cam2.m3u8'},
-      {n:'으뜸마루',     u:'http://118.46.149.144:8080/ramdisk/cam3.m3u8'}
+      {n:'으뜸마루',     u:'http://118.46.149.144:8080/ramdisk/cam3.m3u8'},
+      {n:'글로리1',      u:'http://118.46.149.144:8080/ramdisk/cam20.m3u8'},
+      {n:'헤피 · 패션2', u:'http://118.46.149.144:8080/ramdisk/cam21.m3u8'},
+      {n:'드림2',        u:'http://118.46.149.144:8080/ramdisk/cam22.m3u8'},
+      {n:'글로리3',      u:'http://118.46.149.144:8080/ramdisk/cam23.m3u8'}
     ]
   },
   {
@@ -1011,9 +1009,6 @@ function stageNoteText(r){
   if ((r.proxy || r.muju) && relay.ok === false){
     return '<em>안내</em> · 지금 중계 서버가 일시 중단되어 ' + esc(r.name) +
       ' 영상이 재생되지 않습니다. 영상 자리의 <b>공식 웹캠에서 보기</b>로 확인해 주세요. 서버가 복구되면 안내가 사라집니다.';
-  }
-  if (r.id === 'o2'){
-    return '<em>안내</em> · 현재 오투리조트 공식 홈페이지 웹캠 서버 오류로, 스키하우스 외 일부 슬로프 카메라는 공홈에서도 재생되지 않습니다.';
   }
   return '';
 }
