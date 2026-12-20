@@ -1065,6 +1065,149 @@ function overlay(html){
   return d;
 }
 
+/* ---------- 하이원 세그먼트: 중계 워커의 raw 스트림을 조각내어 병렬로 받기 ----------
+   워커는 원본 Wowza 소켓을 JS로 읽지 않고 그대로 흘려보내(CPU 1~5ms) 응답 헤더까지
+   몸통 앞에 붙여 보냅니다. 한 소켓은 느리므로 세그먼트를 6조각(Range)으로 나눠
+   동시에 받고, 각 조각 앞의 HTTP 헤더를 떼어 이어 붙입니다. */
+function h1StripHead(buf){
+  const u = new Uint8Array(buf);
+  if (u.length > 5 && u[0] === 72 && u[1] === 84 && u[2] === 84 && u[3] === 80) {
+    const lim = Math.min(u.length - 4, 4096);
+    for (let i = 0; i < lim; i++) {
+      if (u[i] === 13 && u[i+1] === 10 && u[i+2] === 13 && u[i+3] === 10) return u.subarray(i + 4);
+    }
+  }
+  return u;
+}
+function makeH1Loader(Base){
+  function H1PartLoader(config){
+    Base.call(this, config);
+    this._h1 = null;
+  }
+  H1PartLoader.prototype = Object.create(Base.prototype);
+  H1PartLoader.prototype.constructor = H1PartLoader;
+  H1PartLoader.prototype.load = function(context, config, callbacks){
+    const url = (context && context.url) || '';
+    if (url.indexOf('59.30.12.195') < 0 || url.indexOf('/api/hls') < 0)
+      return Base.prototype.load.call(this, context, config, callbacks);
+    const self = this;
+    const stats = this.stats;
+    this.context = context; this.config = config; this.callbacks = callbacks;
+    stats.loading.start = performance.now(); stats.loading.first = 0; stats.loading.end = 0;
+    stats.loaded = 0; stats.total = 0; stats.aborted = false;
+    const st = { done: false, aborted: false, xhrs: [], timer: null };
+    this._h1 = st;
+    const stop = function(){
+      if (st.timer){ clearTimeout(st.timer); st.timer = null; }
+      for (let i = 0; i < st.xhrs.length; i++){
+        try { const x = st.xhrs[i]; x.onload = x.onerror = x.onprogress = null; if (x.readyState !== 4) x.abort(); } catch(e){}
+      }
+      st.xhrs = [];
+    };
+    const fallback = function(){
+      if (st.done || st.aborted) return;
+      st.done = true; stop();
+      stats.loading.start = 0; stats.aborted = false;
+      Base.prototype.load.call(self, context, config, callbacks);
+    };
+    const fail = function(code, text){
+      if (st.done || st.aborted) return;
+      st.done = true; stop();
+      if (callbacks.onError) callbacks.onError({ code: code || 0, text: text || 'error' }, self.context, null, stats);
+    };
+    const timeoutMs = (config && config.timeout) || 30000;
+    st.timer = setTimeout(function(){
+      if (st.done || st.aborted) return;
+      st.done = true; stop();
+      if (callbacks.onTimeout) callbacks.onTimeout(stats, self.context, null);
+      else fail(0, 'timeout');
+    }, timeoutMs);
+
+    const sizeXhr = new XMLHttpRequest();
+    st.xhrs.push(sizeXhr);
+    sizeXhr.open('GET', url + '&h1size=1', true);
+    sizeXhr.onload = function(){
+      if (st.done || st.aborted) return;
+      let total = 0;
+      try { const j = JSON.parse(sizeXhr.responseText); if (sizeXhr.status >= 200 && sizeXhr.status < 300 && j && j.ok) total = j.size; } catch(e){}
+      if (!(total > 0)) { fallback(); return; }
+      stats.total = total;
+      const n = Math.max(2, Math.min(6, Math.ceil(total / 600000)));
+      const per = Math.ceil(total / n);
+      const parts = new Array(n);
+      let got = 0, loaded = 0;
+      const finish = function(){
+        if (st.done || st.aborted) return;
+        let sum = 0;
+        for (let i = 0; i < n; i++) sum += parts[i] ? parts[i].length : 0;
+        if (sum !== total) { fail(0, 'size-mismatch'); return; }
+        const out = new Uint8Array(sum);
+        let off = 0;
+        for (let i = 0; i < n; i++){ out.set(parts[i], off); off += parts[i].length; }
+        st.done = true; stop();
+        stats.loading.end = performance.now();
+        stats.loaded = stats.total = sum;
+        stats.bwEstimate = sum * 8000 / Math.max(1, stats.loading.end - stats.loading.start);
+        if (callbacks.onSuccess) callbacks.onSuccess({ url: url, data: out.buffer, code: 200 }, stats, self.context, null);
+      };
+      for (let i = 0; i < n; i++){
+        (function(i){
+          const a = i * per;
+          const b = Math.min(total - 1, a + per - 1);
+          if (a > b) { parts[i] = new Uint8Array(0); if (++got === n) finish(); return; }
+          const want = b - a + 1;
+          let tries = 0;
+          const retry = function(){
+            tries++;
+            if (tries <= 2) setTimeout(startPart, 400 * tries);
+            else fail(0, 'part');
+          };
+          const startPart = function(){
+            if (st.done || st.aborted) return;
+            const x = new XMLHttpRequest();
+            st.xhrs.push(x);
+            x.open('GET', url + '&a=' + a + '&b=' + b, true);
+            x.responseType = 'arraybuffer';
+            x.onload = function(){
+              if (st.done || st.aborted) return;
+              if (x.status >= 200 && x.status < 300 && x.response) {
+                const u = h1StripHead(x.response);
+                if (u.length === want) {
+                  parts[i] = u; loaded += u.length; stats.loaded = loaded;
+                  if (!stats.loading.first) stats.loading.first = performance.now();
+                  if (++got === n) finish();
+                  return;
+                }
+              }
+              retry();
+            };
+            x.onerror = function(){ if (!st.done && !st.aborted) retry(); };
+            x.send();
+          };
+          startPart();
+        })(i);
+      }
+    };
+    sizeXhr.onerror = function(){ if (!st.done && !st.aborted) fallback(); };
+    sizeXhr.send();
+  };
+  H1PartLoader.prototype.abort = function(){
+    const st = this._h1;
+    if (st){ st.aborted = true; if (st.timer){ clearTimeout(st.timer); st.timer = null; } for (let i=0;i<st.xhrs.length;i++){ try { const x=st.xhrs[i]; x.onload=x.onerror=x.onprogress=null; if (x.readyState!==4) x.abort(); } catch(e){} } st.xhrs=[]; }
+    this.stats.aborted = true;
+    if (this.callbacks && this.callbacks.onAbort) this.callbacks.onAbort(this.stats, this.context, null);
+  };
+  H1PartLoader.prototype.destroy = function(){
+    const st = this._h1;
+    if (st && !st.done){ st.aborted = true; if (st.timer){ clearTimeout(st.timer); st.timer=null; } for (let i=0;i<st.xhrs.length;i++){ try { const x=st.xhrs[i]; x.onload=x.onerror=x.onprogress=null; if (x.readyState!==4) x.abort(); } catch(e){} } st.xhrs=[]; }
+    this._h1 = null; this.callbacks = null; this.loader = null; this.config = null; this.context = null;
+  };
+  return H1PartLoader;
+}
+if (window.Hls && window.Hls.DefaultConfig && window.Hls.DefaultConfig.loader && !window.__h1Loader) {
+  window.__h1Loader = makeH1Loader(window.Hls.DefaultConfig.loader);
+}
+
 function playHls(url, label, official){
   clearStage();
   const v = document.createElement('video');
@@ -1113,7 +1256,7 @@ function playHls(url, label, official){
     /* 하이원(59.30.12.195:1935)은 플레이리스트 창이 3개(약 30초)뿐이라 시작 지점을 창 맨 앞으로 당기고(liveSyncDurationCount 3)
        버퍼를 넉넉히 60초 잡습니다. 다른 리조트는 기존 설정 그대로 둡니다. */
     const h1 = url.indexOf('59.30.12.195') >= 0;
-    hls = new window.Hls({
+    const hlsCfg = {
       lowLatencyMode: false,
       manifestLoadingTimeOut: 15000,
       manifestLoadingMaxRetry: 3,
@@ -1125,7 +1268,9 @@ function playHls(url, label, official){
       liveSyncDurationCount: h1 ? 3 : 2,
       maxBufferLength: h1 ? 60 : 30,
       backBufferLength: 30
-    });
+    };
+    if (h1 && window.__h1Loader) hlsCfg.fLoader = window.__h1Loader;
+    hls = new window.Hls(hlsCfg);
     hls.loadSource(url);
     hls.attachMedia(v);
     hls.on(window.Hls.Events.MANIFEST_PARSED, function(){ v.play().catch(function(){}); });
