@@ -561,11 +561,11 @@ const RESORTS = [
     hoursSrc:'https://www.wellihillipark.com/snowpark/ski-school/schedule/operation',
     noticeAll:'https://www.wellihillipark.com/home/customer/notice',
     notices:[
+      ['리프트/장비렌탈 스마트예약 할인 안내','2026-12-21','https://www.wellihillipark.com/home/customer/notice/detail?seq=944'],
       ['객실 할인 프로모션 & 패키지 안내','2026-12-18','https://www.wellihillipark.com/home/customer/notice'],
       ['원데이 라커 판매 안내','2026-12-18','https://www.wellihillipark.com/home/customer/notice'],
       ['Goodbye 2026 & Hello 2027','2026-12-17','https://www.wellihillipark.com/home/customer/notice/detail?seq=943'],
-      ['스노우파크 운영일정 및 요금 안내','2026-12-17','https://www.wellihillipark.com/home/customer/notice/detail?seq=942'],
-      ['시즌보관소 현장 판매 안내','2026-12-14','https://www.wellihillipark.com/home/customer/notice/detail?seq=940']
+      ['스노우파크 운영일정 및 요금 안내','2026-12-17','https://www.wellihillipark.com/home/customer/notice/detail?seq=942']
     ],
     cams:[
       {n:'알파 슬로프',     u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam02.stream/playlist.m3u8'},
@@ -729,23 +729,27 @@ const RESORTS = [
     id:'muju', name:'무주덕유산리조트', region:'전북 무주',
     official:'https://www.mdysresort.com/guide/webcam_popup_jh.asp?cam_num=07',
     sched:[
-      {k:'새벽', s:'07:00', e:'09:00'},
-      {k:'주간', s:'09:00', e:'16:00'},
-      {k:'정설', s:'16:00', e:'18:00'},
-      {k:'야간', s:'18:00', e:'22:00'},
-      {k:'자정', s:'22:00', e:'24:00'}
+      {k:'새벽', s:'07:00', e:'09:00', from:'2026-12-25', why:'12/25~'},
+      {k:'오전', s:'09:00', e:'12:00', from:'2026-12-23', why:'12/23~'},
+      {k:'오후', s:'12:00', e:'16:00', from:'2026-12-22', why:'12/22~'},
+      {k:'정설', s:'16:00', e:'18:00', from:'2026-12-22', why:'12/22~'},
+      {k:'야간', s:'18:00', e:'22:00', from:'2026-12-22', why:'12/22~'},
+      {k:'자정', s:'22:00', e:'24:00', from:'2026-12-24', why:'12/24~'}
     ],
-    closed:{from:'2026-12-06', why:'기상 악화로 스키장 임시 휴장 중입니다. 기간은 12월 6일~별도 공지 시까지이며, 재개 일정은 추후 공지 예정 (12/6 공지).'},
-    todayNote:'12/6부터 임시 휴장 중 · 재개 일정은 별도 공지 예정',
-    hoursNote:'야간 휴장(12/3~)에 이어 12/6부터 스키장 전체 휴장 · 위 시간표는 정상 운영 시 기준(새벽 07:00~09:00 / 주간 09:00~16:00 / 야간 18:00~22:00 / 자정 22:00~24:00)',
+    closed:{from:'2026-12-06', until:'2026-12-21', why:'기상 악화로 12/6~12/21 스키장 임시 휴장 · 12/22(화) 12:00 운영 재개 (12/21 공지).'},
+    todayNote:'12/21 확인 · 12/22(화) 12:00 운영 재개 · 오픈 슬로프 스피츠하단(초급)·커넥션(중급) · 리프트 에코·쌍쌍',
+    noteOn:{'2026-12-22':'12/22(화) 12:00 운영 재개 · 오후 12:00~16:00 · 야간 18:00~22:00 (스피츠하단·커넥션 / 리프트 에코·쌍쌍) · 재개일 한정 리프트 회원 30,000원·일반 35,000원 / 장비렌탈 회원 10,000원·일반 15,000원'},
+    slopesAsOf:'12/22',
+    slopes:[['스피츠하단','초급'],['커넥션','중급']],
+    hoursNote:'12/21 공지: 12/6~12/21 임시 휴장 후 12/22(화) 12:00 운영 재개 · 슬로프 정설시간 16:00~18:00\n12/22 오픈 슬로프: 스피츠하단(초급) 오후·야간 / 커넥션(중급) 야간 · 운영 리프트: 에코 오후·야간 / 쌍쌍 야간\n12/23 오전·오후·야간, 12/24 자정 추가, 12/25~ 새벽 추가 (공식 오픈일정 12/21 확인)\n재개일 12/22 하루 특가: 리프트 회원 30,000원·일반 35,000원 / 장비렌탈 회원 10,000원·일반 15,000원 (12/23부터 정상요금)',
     hoursSrc:'https://www.mdysresort.com/convert_main_slope_221207.asp',
     noticeAll:'https://www.mdysresort.com/guide/notice_list.asp',
     notices:[
+      ['스키장 운영 재개안내','2026-12-21','https://www.mdysresort.com/guide/notice_con.asp?idx=2600&iPage=1&keyfield=&key='],
       ['스키장 휴장 안내','2026-12-06','https://www.mdysresort.com/guide/notice_con.asp?idx=2595&iPage=1&keyfield=&key='],
       ['헬멧 착용 의무화 안내','2026-12-04','https://www.mdysresort.com/guide/notice_con.asp?idx=2594&iPage=1&keyfield=&key='],
       ['야간 휴장 안내','2026-12-03','https://www.mdysresort.com/guide/notice_con.asp?idx=2593&iPage=1&keyfield=&key='],
-      ['26/27시즌 레이싱 스쿨 안내','2026-12-02','https://www.mdysresort.com/guide/notice_con.asp?idx=2592&iPage=1&keyfield=&key='],
-      ['26/27 시즌권 수령 방법 및 인증 방법 안내','2026-12-02','https://www.mdysresort.com/guide/notice_con.asp?idx=2591&iPage=1&keyfield=&key=']
+      ['26/27시즌 레이싱 스쿨 안내','2026-12-02','https://www.mdysresort.com/guide/notice_con.asp?idx=2592&iPage=1&keyfield=&key=']
     ],
     muju:true,
     cams:[
