@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>히삼이의 스키장 실시간 CCTV</title>
-<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주·에덴밸리·비발디파크, 주요 12개 스키장 슬로프 실시간 영상과 오늘 운영 여부, 26/27 시즌 운영시간·정설시간·최근 공지.">
+<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주·에덴밸리·비발디파크와 일본 홋카이도 니세코 유나이티드·루스츠 리조트, 국내 12곳 + 일본 2곳 스키장 슬로프 실시간 영상과 오늘 운영 여부, 26/27 시즌 운영시간·정설시간·최근 공지.">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-HXCNTK1YEW"></script>
 <script>
@@ -70,14 +70,15 @@
   .topdeal .td-disc{margin:6px 2px 0;font-size:10.5px;line-height:1.5;color:var(--muted);letter-spacing:-.01em}
 
   /* resort selector: every resort visible, no horizontal scroll */
-  .resorts{
+  .resorts{margin-top:24px}
+  .resorts .rgrid{
     display:grid;
     grid-template-columns:repeat(6,minmax(0,1fr));
     gap:8px;
-    margin-top:24px;
   }
-  /* 11곳이라 마지막 줄에 한 칸이 남습니다 — 마지막 버튼이 그 칸까지 채웁니다 */
-  .resorts button:last-child:nth-child(odd){grid-column:span 2}
+  /* 국내 12곳과 일본 2곳 사이 — 얇은 점선 구분선 + 작은 라벨 */
+  .resorts .rsep{margin-top:14px;border-top:1px dashed rgba(0,0,0,0.12)}
+  .resorts .rlabel{margin:9px 2px 8px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
   .resorts button{
     appearance:none;
     width:100%;
@@ -128,6 +129,7 @@
   .stage{position:relative;width:100%;aspect-ratio:16/9;background:#0E0E0D;border-radius:var(--r);overflow:hidden;isolation:isolate}
   .stage video,.stage iframe{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;background:#0E0E0D}
   .stage video{object-fit:contain}
+  .stage img.camimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0E0E0D}
   .overlay{position:absolute;inset:0;z-index:3;display:none;place-items:center;padding:26px;text-align:center;
     background:#0E0E0D;color:#E9E6E1}
   .overlay.show{display:grid}
@@ -204,6 +206,9 @@
   .tshead .tt{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#77726B}
   .tshead .tt b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
   .tshead .tsm{flex:0 0 auto;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tslopes .ssum{margin:0;font-size:12.5px;line-height:1.6;font-weight:600;letter-spacing:-.01em;color:var(--ink-2)}
+  .tslopes .ssum.sub{margin-top:3px;font-size:11.5px;font-weight:400;color:var(--muted)}
+  .tslopes .ssumlink{margin-top:8px}
   .schips{display:flex;flex-wrap:wrap;gap:5px}
   .sc{display:inline-flex;align-items:center;gap:5px;max-width:100%;
     font-size:11px;line-height:1.5;letter-spacing:-.01em;white-space:nowrap;
@@ -302,7 +307,10 @@
     .topdeal .td-d{display:none}
     .topdeal .td-go{font-size:11px;padding:5px 8px;border-radius:7px}
     .topdeal .td-disc{font-size:10.5px;margin-top:5px}
-    .resorts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:20px}
+    .resorts{margin-top:20px}
+    .resorts .rgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .resorts .rsep{margin-top:12px}
+    .resorts .rlabel{margin:8px 2px 7px}
     .resorts button{padding:11px 9px;font-size:12.5px}
     .rhead{margin-top:22px;flex-wrap:wrap}
     .rname{font-size:15px}
@@ -335,7 +343,7 @@
 <div class="wrap">
   <header>
     <h1>히삼이의 스키장 실시간 CCTV</h1>
-    <p>주요 12개 스키장 슬로프 영상 · 오늘 운영 여부 · 26/27 시즌 운영시간 · 정설시간</p>
+    <p>국내 12곳 + 일본 2곳 실시간 슬로프 영상 · 오늘 운영 여부 · 26/27 시즌 운영시간 · 정설시간</p>
     <p class="preview" id="preview" hidden></p>
   </header>
 
@@ -348,7 +356,12 @@
     <p class="td-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   </aside>
 
-  <nav class="resorts" id="resorts" aria-label="스키장 선택"></nav>
+  <nav class="resorts" id="resorts" aria-label="스키장 선택">
+    <div class="rgrid" id="resortsDom"></div>
+    <div class="rsep" aria-hidden="true"></div>
+    <p class="rlabel">🇯🇵 일본 · 홋카이도</p>
+    <div class="rgrid" id="resortsJp"></div>
+  </nav>
 
   <section>
     <div class="rhead" id="rhead" aria-live="polite"></div>
@@ -394,7 +407,7 @@
   </section>
 
   <footer>
-    <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다. 무주·하이원·오투는 중계 서버를 거쳐 재생됩니다.</p>
+    <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다. 무주·하이원·오투는 중계 서버를 거쳐 재생되고, 일본(니세코·루스츠)은 각 리조트 공식 라이브 카메라를 그대로 불러옵니다.</p>
     <p>오늘 운영 여부와 시간대 강조는 한국 표준시(KST) 기준으로 계산하며 1분마다 자동으로 갱신됩니다.</p>
     <p>운영시간·정설시간은 각 리조트 공식 안내 기준이며, 기상과 현장 상황에 따라 바뀔 수 있습니다. 방문 전 공식 공지를 확인하세요.</p>
     <p>개장·휴장 현황은 2026년 12월 10일 각 리조트 공식 홈페이지(공지사항·슬로프/리프트 운영현황)에서 직접 확인했습니다.</p>
@@ -834,6 +847,61 @@ const RESORTS = [
       {n:'스노위랜드2',   ch:12, sn:'TD0314A17496'},
       {n:'스노위랜드3',   ch:2,  sn:'TD0314A17496'}
     ]
+  },
+  {
+    id:'niseko', name:'니세코 유나이티드', region:'일본 홋카이도',
+    jp:true, lat:42.862, lon:140.699,
+    official:'https://www.niseko.ne.jp/en/livecamera/',
+    sched:[
+      {k:'주간', s:'08:30', e:'16:30'},
+      {k:'야간', s:'16:30', e:'19:30', from:'2026-12-12', until:'2027-03-22', why:'12/12~'},
+      {k:'심야', text:'미운영'}
+    ],
+    todayNote:'12/21 21시 확인 · 오늘 리프트 22/27기 운영(운휴 5기) · 지금은 영업 종료 · 적설 베이스 80cm / 정상 100~190cm · 24시간 신설 5~10cm',
+    slopesAsOf:'12/21',
+    slopeSummary:'오늘 리프트 22 / 27기 운영 (운휴 5기) · 코스 4개 지역 모두 부분 오픈 (Partially Open)',
+    slopeSummaryNote:'적설 베이스 80cm · 정상 100~190cm · 24시간 신설 5~10cm',
+    slopeLink:'https://www.niseko.ne.jp/en/niseko-lift-status/',
+    hoursNote:'12/21 확인 · 주간 08:30~ (리프트별 14:45~17:30 마감) · 야간(이브닝) ~19:30 — 안누푸리 19:30(12/12~3/22) · 니세코 빌리지·그랜드 히라후 19:00 · 하나조노 곤돌라 20:00\n안누푸리·니세코 빌리지·그랜드 히라후·하나조노 4개 지역 · 운휴 5기 · 그랜드 히라후 야간 운행: Ace Gondola·King Gondola·King Holiday Pair·Ace Family Quad',
+    hoursSrc:'https://www.niseko.ne.jp/en/niseko-lift-status/',
+    noticeAll:'https://www.niseko.ne.jp/en/news/',
+    notices:[],
+    /* 공식 라이브 카메라 페이지의 유튜브 라이브 임베드 6개 — 라벨은 공식 페이지 표기 그대로 */
+    cams:[
+      {n:'안누푸리 스키장',                          yt:'z4xJYd7931A'}, /* Niseko Annupuri Ski Area */
+      {n:'니세코 빌리지 · 어퍼 빌리지 곤돌라',        yt:'WMAL8MGGnRg'}, /* Niseko Village · Upper Village Gondola */
+      {n:'니세코 빌리지 · 니세코 곤돌라 승강장',      yt:'w1BuUCVYdsQ'}, /* Niseko Village · Niseko Gondola Station */
+      {n:'그랜드 히라후 · 에이스힐에서 본 안누푸리산', yt:'rohRIUyUQHU'}, /* Niseko Tokyu Grand Hirafu · Mt. Annupuri from Acehill */
+      {n:'그랜드 히라후 · 마운틴 센터에서 본 슬로프', yt:'taDZzy8yMTw'}, /* Niseko Tokyu Grand Hirafu · View of the slopes from Mountain Center */
+      {n:'하나조노 리조트',                          yt:'1ksmiy6EsDo'}  /* Niseko Hanazono Resort */
+    ]
+  },
+  {
+    id:'rusutsu', name:'루스츠 리조트', region:'일본 홋카이도',
+    jp:true, lat:42.753, lon:140.896,
+    official:'https://rusutsu.com/ko/live-mountain-cams/',
+    sched:[
+      {k:'주간', s:'08:50', e:'16:30'},
+      {k:'야간', s:'16:30', e:'19:45', why:'웨스트 Mt.'},
+      {k:'심야', text:'미운영'}
+    ],
+    todayNote:'12/21 20:00 확인 · 오픈 코스 39/50면(일부 규제 1면) · 리프트 13/18기 운행 · 적설 웨스트 30cm·이스트 30cm·이조라 40cm (24시간 +3~5cm)',
+    slopesAsOf:'12/21',
+    slopeSummary:'오픈 코스 39 / 50면 (일부 규제 1면) · 리프트 13 / 18기 운행',
+    slopeSummaryNote:'적설 웨스트 30cm · 이스트 30cm · 이조라 40cm (24시간 +3~5cm) · 나이트(웨스트 Mt.) ~19:45',
+    slopeLink:'https://rusutsu.com/ko/lift-and-trail-status/',
+    hoursNote:'12/21 20:00 확인 · 주간 08:50~16:30 · 나이트(웨스트 Mt.) 16:30~19:45 · 이스트 08:50~16:30 · 이조라 09:15~15:30\n오픈 코스 39/50면 (일부 규제 1면, 스노우·키즈 파크 별도) · 운행 리프트 13/18기 (운휴 5기)',
+    hoursSrc:'https://rusutsu.com/ko/lift-and-trail-status/',
+    noticeAll:'https://rusutsu.com/ko/news-and-topics/',
+    notices:[],
+    camNote:'밤에는 야간 조명이 있는 웨스트 Mt. 외에는 어둡게 보여요 · 60초마다 자동 새로고침',
+    /* 공식 라이브 카메라 페이지의 powdercam.net 시리얼 3개 — 이미지로 표시, 60초마다 갱신 */
+    powdercam:true,
+    cams:[
+      {n:'웨스트 Mt.', serial:'00000000ba88488c'},
+      {n:'이스트 Mt.', serial:'00000000996399a2'},
+      {n:'Mt. 이조라', serial:'00000000edd3eefd'}
+    ]
   }
 ];
 
@@ -1022,6 +1090,7 @@ function stageNoteText(r){
     return '<em>안내</em> · 지금 중계 서버가 일시 중단되어 ' + esc(r.name) +
       ' 영상이 재생되지 않습니다. 영상 자리의 <b>공식 웹캠에서 보기</b>로 확인해 주세요. 서버가 복구되면 안내가 사라집니다.';
   }
+  if (r.camNote) return '<em>안내</em> · ' + esc(r.camNote);
   return '';
 }
 
@@ -1043,7 +1112,10 @@ function checkRelay(force){
 
 /* ---------- resort grid ---------- */
 function renderResorts(){
-  $resorts.innerHTML = '';
+  const $dom = document.getElementById('resortsDom');
+  const $jp = document.getElementById('resortsJp');
+  $dom.innerHTML = '';
+  $jp.innerHTML = '';
   RESORTS.forEach(function(r){
     const b = document.createElement('button');
     b.type = 'button';
@@ -1051,12 +1123,12 @@ function renderResorts(){
     b.innerHTML = '<span class="dot"></span>' + esc(r.name);
     b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', function(){ select(r.id); });
-    $resorts.appendChild(b);
+    (r.jp ? $jp : $dom).appendChild(b);
   });
 }
 
 function markResorts(){
-  [...$resorts.children].forEach(function(b){
+  [...$resorts.querySelectorAll('button')].forEach(function(b){
     const on = b.dataset.id === current;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -1064,8 +1136,10 @@ function markResorts(){
 }
 
 /* ---------- stage ---------- */
+let camTimer = null;   /* 루스츠 powdercam 이미지 60초 자동 새로고침 */
 function clearStage(){
   if (hls){ hls.destroy(); hls = null; }
+  if (camTimer){ clearInterval(camTimer); camTimer = null; }
   $stage.innerHTML = '';
 }
 
@@ -1308,6 +1382,60 @@ function playIframe(src){
   $stage.appendChild(f);
 }
 
+/* ---------- 루스츠 리조트: powdercam.net 실시간 이미지 ----------
+   공식 라이브 카메라 페이지와 같은 주소 형식에 KST(JST) 현재 시각 YYYYMMDDHHmm을 붙여
+   불러오고, 60초마다 새 타임스탬프로 다시 요청해 자동으로 갱신합니다. */
+const POWDERCAM_FORCE = 'WaU9xDcru3a3cWAm';
+function powdercamUrl(serial){
+  const d = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const ts = d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) +
+    pad2(d.getUTCHours()) + pad2(d.getUTCMinutes());
+  return 'https://powdercam.net/app/show.php?serial_number=' + serial +
+    '&force=' + POWDERCAM_FORCE + '&' + ts;
+}
+
+function playPowdercam(r, c){
+  clearStage();
+  const label = r.name + ' · ' + c.n;
+  const img = document.createElement('img');
+  img.className = 'camimg';
+  img.alt = label;
+  img.decoding = 'async';
+  $stage.appendChild(img);
+
+  const load = document.createElement('div');
+  load.className = 'overlay show';
+  load.innerHTML = '<div><strong>' + esc(label) + '</strong><p>영상을 불러오는 중…</p></div>';
+  $stage.appendChild(load);
+
+  let shown = false;
+  const reveal = function(){
+    if (shown) return;
+    shown = true;
+    if (load.parentNode) load.parentNode.removeChild(load);
+  };
+  const fail = function(){
+    if (camTimer){ clearInterval(camTimer); camTimer = null; }
+    load.className = 'overlay show';
+    load.innerHTML = '<div><strong>' + esc(label) + '</strong>' +
+      '<p>이미지를 불러오지 못했습니다.<br>잠시 뒤 다시 시도해 주세요.</p>' +
+      '<p style="margin-top:10px"><a href="' + esc(r.official) + '" target="_blank" rel="noopener">공식 웹캠에서 보기</a></p>' +
+      '<button type="button" id="retry">다시 연결</button></div>';
+    const btn = load.querySelector('#retry');
+    if (btn) btn.addEventListener('click', function(){ if (current === r.id) playPowdercam(r, c); });
+  };
+  img.onload = reveal;
+  img.onerror = fail;
+  img.src = powdercamUrl(c.serial);
+
+  camTimer = setInterval(function(){
+    /* 새 그림을 미리 받아 성공하면 바꿔 끼웁니다 — 잠깐의 실패로 보던 화면이 사라지지 않게 */
+    const next = new Image();
+    next.onload = function(){ if (current === r.id) img.src = next.src; };
+    next.src = powdercamUrl(c.serial);
+  }, 60000);
+}
+
 /* ---------- hours + notices ---------- */
 function renderInfo(r){
   const rows = r.sched.map(function(b, i){
@@ -1334,12 +1462,17 @@ function renderInfo(r){
     '</div>' +
     '<div class="card">' +
       '<h4>최근 공지사항</h4>' +
-      '<ul class="notices" id="notices"></ul>' +
-      '<a class="nall" href="' + esc(r.noticeAll) + '" target="_blank" rel="noopener">공식 공지사항 전체보기 ↗</a>' +
+      (r.jp
+        ? '<p class="nempty">일본 리조트는 공지 자동 추적 미지원 · 공식 페이지에서 확인해 주세요.</p>' +
+          '<a class="nall" href="' + esc(r.noticeAll) + '" target="_blank" rel="noopener">공식 페이지에서 확인 ↗</a>'
+        : '<ul class="notices" id="notices"></ul>' +
+          '<a class="nall" href="' + esc(r.noticeAll) + '" target="_blank" rel="noopener">공식 공지사항 전체보기 ↗</a>') +
     '</div>';
 
-  paintNotices(r, noticeCache.get(r.id) || r.notices.map(function(n){ return {title:n[0], date:n[1], url:n[2]}; }));
-  loadNotices(r);
+  if (!r.jp){
+    paintNotices(r, noticeCache.get(r.id) || r.notices.map(function(n){ return {title:n[0], date:n[1], url:n[2]}; }));
+    loadNotices(r);
+  }
 }
 
 function paintNotices(r, items){
@@ -1403,10 +1536,35 @@ function loadWeather(){
     .then(done, done);
 }
 
+/* 일본 2곳은 Worker /api/weather(국내 12곳)에 없어 Open-Meteo를 클라이언트에서 직접 조회 (10분 캐시) */
+const JPWX_TTL = 10 * 60 * 1000;
+const jpWx = {};
+const jpWxBusy = {};
+function loadJpWeather(r){
+  const c = jpWx[r.id];
+  if (c && Date.now() - c.atMs < JPWX_TTL) return;
+  if (jpWxBusy[r.id]) return;
+  jpWxBusy[r.id] = true;
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + r.lat + '&longitude=' + r.lon +
+    '&current=temperature_2m,weather_code&timezone=Asia%2FSeoul')
+    .then(function(res){ return res.ok ? res.json() : null; })
+    .then(function(j){
+      if (!j || !j.current) return;
+      jpWx[r.id] = { t: j.current.temperature_2m, code: j.current.weather_code, at: j.current.time || '', atMs: Date.now() };
+      if (current === r.id) paintWeather();
+    })
+    .then(function(){ jpWxBusy[r.id] = false; }, function(){ jpWxBusy[r.id] = false; });
+}
+
 function paintWeather(){
   const $wx = document.getElementById('wx');
   if (!$wx) return;
-  const w = wxState.data && wxState.data[current];
+  const cr = currentResort();
+  let w = wxState.data && wxState.data[current];
+  if (!w && cr && typeof cr.lat === 'number'){
+    w = jpWx[cr.id];
+    if (!w) loadJpWeather(cr);
+  }
   if (!w){ $wx.innerHTML = ''; return; }
 
   let html = '';
@@ -1489,6 +1647,21 @@ function paintSlopes(r, st){
   const $sl = document.getElementById('tslopes');
   if (!$sl) return;
 
+  /* 일본 리조트: 코스가 많아 칩을 나열하지 않고 오픈 수·적설 요약 + 공식 현황 링크만 */
+  if (r.slopeSummary){
+    if (st.closed){ $sl.hidden = true; $sl.innerHTML = ''; return; }
+    $sl.hidden = false;
+    $sl.innerHTML =
+      '<div class="tshead">' +
+        '<span class="tt">오늘 슬로프·리프트</span>' +
+        (r.slopesAsOf ? '<span class="tsm">' + esc(r.slopesAsOf + ' 공식') + '</span>' : '') +
+      '</div>' +
+      '<p class="ssum">' + esc(r.slopeSummary) + '</p>' +
+      (r.slopeSummaryNote ? '<p class="ssum sub">' + esc(r.slopeSummaryNote) + '</p>' : '') +
+      '<a class="hsrc ssumlink" href="' + esc(r.slopeLink || r.official) + '" target="_blank" rel="noopener">공식 슬로프·리프트 현황 보기 ↗</a>';
+    return;
+  }
+
   let list = null, label = '';
   if (!st.closed){
     const night = st.running && ['야간','심야','자정','백야'].indexOf(st.running) >= 0;
@@ -1513,7 +1686,7 @@ function paintSlopes(r, st){
 }
 
 function paintDots(d){
-  const kids = $resorts.children;
+  const kids = $resorts.querySelectorAll('button');
   for (let i = 0; i < kids.length; i++){
     const btn = kids[i];
     const r = RESORTS.filter(function(x){ return x.id === btn.dataset.id; })[0];
@@ -1641,8 +1814,12 @@ function playCam(r, i){
     playIframe('https://ski.atik.kr/vivaldi.html?channel=' + c.ch + '&serial=' + c.sn + '&autoplay=true');
   } else if (r.embed){
     playIframe(r.embed + c.u + '&playOrder=hls');
-  } else if (r.yt){
-    playIframe('https://www.youtube.com/embed/' + r.yt +
+  } else if (r.powdercam){
+    /* 루스츠: powdercam.net 이미지 — 60초마다 새로고침 */
+    playPowdercam(r, c);
+  } else if (r.yt || c.yt){
+    /* 알펜시아(단일 r.yt) · 니세코(카메라마다 c.yt) 유튜브 라이브 */
+    playIframe('https://www.youtube.com/embed/' + (c.yt || r.yt) +
       '?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3');
   } else if (r.muju){
     playMuju(r, c);
