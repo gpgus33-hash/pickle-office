@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>히삼이의 스키장 실시간 CCTV</title>
-<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주·에덴밸리·비발디파크와 일본 홋카이도 니세코 유나이티드·루스츠 리조트, 국내 12곳 + 일본 2곳 스키장 슬로프 실시간 영상과 오늘 운영 여부, 26/27 시즌 운영시간·정설시간·최근 공지.">
+<meta name="description" content="모나용평·하이원·지산·웰리힐리·엘리시안 강촌·알펜시아·휘닉스·곤지암·오투·무주·에덴밸리·비발디파크와 일본 니세코 유나이티드·루스츠 리조트·하쿠바 핫포오네, 국내 12곳 + 일본 3곳 스키장 슬로프 실시간 영상과 오늘 운영 여부, 26/27 시즌 운영시간·정설시간·최근 공지.">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-HXCNTK1YEW"></script>
 <script>
@@ -76,7 +76,7 @@
     grid-template-columns:repeat(6,minmax(0,1fr));
     gap:8px;
   }
-  /* 국내 12곳과 일본 2곳 사이 — 얇은 점선 구분선 + 작은 라벨 */
+  /* 국내 12곳과 일본 3곳 사이 — 얇은 점선 구분선 + 작은 라벨 */
   .resorts .rsep{margin-top:14px;border-top:1px dashed rgba(0,0,0,0.12)}
   .resorts .rlabel{margin:9px 2px 8px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
   .resorts button{
@@ -343,7 +343,7 @@
 <div class="wrap">
   <header>
     <h1>히삼이의 스키장 실시간 CCTV</h1>
-    <p>국내 12곳 + 일본 2곳 실시간 슬로프 영상 · 오늘 운영 여부 · 26/27 시즌 운영시간 · 정설시간</p>
+    <p>국내 12곳 + 일본 3곳 실시간 슬로프 영상 · 오늘 운영 여부 · 26/27 시즌 운영시간 · 정설시간</p>
     <p class="preview" id="preview" hidden></p>
   </header>
 
@@ -359,7 +359,7 @@
   <nav class="resorts" id="resorts" aria-label="스키장 선택">
     <div class="rgrid" id="resortsDom"></div>
     <div class="rsep" aria-hidden="true"></div>
-    <p class="rlabel">🇯🇵 일본 · 홋카이도</p>
+    <p class="rlabel">🇯🇵 일본</p>
     <div class="rgrid" id="resortsJp"></div>
   </nav>
 
@@ -407,7 +407,7 @@
   </section>
 
   <footer>
-    <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다. 무주·하이원·오투는 중계 서버를 거쳐 재생되고, 일본(니세코·루스츠)은 각 리조트 공식 라이브 카메라를 그대로 불러옵니다.</p>
+    <p>영상은 각 리조트가 공식으로 송출하는 실시간 웹캠입니다. 무주·하이원·오투는 중계 서버를 거쳐 재생되고, 일본(니세코·루스츠·하쿠바 핫포오네)은 각 리조트 공식 라이브 카메라를 그대로 불러옵니다.</p>
     <p>오늘 운영 여부와 시간대 강조는 한국 표준시(KST) 기준으로 계산하며 1분마다 자동으로 갱신됩니다.</p>
     <p>운영시간·정설시간은 각 리조트 공식 안내 기준이며, 기상과 현장 상황에 따라 바뀔 수 있습니다. 방문 전 공식 공지를 확인하세요.</p>
     <p>개장·휴장 현황은 2026년 12월 10일 각 리조트 공식 홈페이지(공지사항·슬로프/리프트 운영현황)에서 직접 확인했습니다.</p>
@@ -917,6 +917,33 @@ const RESORTS = [
       {n:'웨스트 Mt.', serial:'00000000ba88488c'},
       {n:'이스트 Mt.', serial:'00000000996399a2'},
       {n:'Mt. 이조라', serial:'00000000edd3eefd'}
+    ]
+  },
+  {
+    id:'happo', name:'하쿠바 핫포오네', region:'일본 나가노',
+    jp:true, lat:36.702, lon:137.837,
+    official:'https://www.happo-one.jp/en/gelande/livecamera/',
+    sched:[
+      {k:'주간', s:'08:00', e:'16:00', sub:'리프트별 상이'},
+      {k:'야간', text:'미운영'},
+      {k:'심야', text:'미운영'}
+    ],
+    todayNote:'12/22 15:31 확인 · 주간 리프트 5기(ADAM 곤돌라·알펜 쿼드·우사기다이라·파노라마·쿠로비시 쿼드) + 그라트 쿼드(관광·등산) · 15:31 현재 in preparation / 나머지 out of business hours · 적설 쿠로비시 70cm · 우사기다이라 49cm · 곤돌라 10cm',
+    slopesAsOf:'12/22',
+    slopeSummary:'오픈 슬로프 1 / 33면 · 부분 폐쇄 2면 (쿠로비시·파노라마 — prohibited zones) · 리프트 5기 주간 운행',
+    slopeSummaryNote:'적설 쿠로비시 70cm · 우사기다이라 49cm · 곤돌라 10cm (신설 0cm) · 나머지 30면 폐쇄',
+    slopeLink:'https://www.happo-one.jp/en/gelande/condition/',
+    hoursNote:'12/22 15:31 확인 · 주간 08:00~16:00 (리프트별 상이) — ADAM 곤돌라 08:00~16:00(상행 막차 14:00) · 알펜 쿼드·우사기다이라 08:30~15:10 · 파노라마 08:15~15:30 · 쿠로비시 쿼드 08:40~15:10 · 그라트 쿼드(관광·등산) 09:00~상행 막차 14:00·하행 막차 14:30\n운영 종료 후에는 in preparation, 나머지 리프트는 out of business hours로 표시 · 야간·심야 미운영',
+    hoursSrc:'https://www.happo-one.jp/en/gelande/lift/',
+    noticeAll:'https://www.happo-one.jp/en/info/',
+    notices:[],
+    /* 공식 라이브 카메라 페이지의 유튜브 라이브 임베드 5개 — 라벨·표고는 공식 페이지 표기 그대로 (나키야마 캠은 공식 페이지에 비어 있어 제외) */
+    cams:[
+      {n:'알펜 쿼드 (1,678m)',      yt:'21HCv58C99o'}, /* Alpen Quad — 白馬八方尾根 ライブカメラ */
+      {n:'우사기다이라 (1,391m)',    yt:'9ej1bDX8Kd8'}, /* Usagidaira — うさぎ平ゲレンデライブカメラ */
+      {n:'파노라마 (1,198m)',       yt:'8xqRaPJX_N4'}, /* Panorama — パノラマゲレンデライブカメラ */
+      {n:'곤돌라 시라카바 (770m)',   yt:'hMY3VnL4Pyk'}, /* Gondola Shirakaba — ゴンドラ乗り場ライブカメラ */
+      {n:'제3주차장 (737m)',        yt:'BHo4tHKIDow'}  /* Car Park 3 — 第3駐車場ライブカメラ */
     ]
   }
 ];
@@ -1552,7 +1579,7 @@ function loadWeather(){
     .then(done, done);
 }
 
-/* 일본 2곳은 Worker /api/weather(국내 12곳)에 없어 Open-Meteo를 클라이언트에서 직접 조회 (10분 캐시) */
+/* 일본 3곳은 Worker /api/weather(국내 12곳)에 없어 Open-Meteo를 클라이언트에서 직접 조회 (10분 캐시) */
 const JPWX_TTL = 10 * 60 * 1000;
 const jpWx = {};
 const jpWxBusy = {};
@@ -1834,7 +1861,7 @@ function playCam(r, i){
     /* 루스츠: powdercam.net 이미지 — 60초마다 새로고침 */
     playPowdercam(r, c);
   } else if (r.yt || c.yt){
-    /* 알펜시아(단일 r.yt) · 니세코(카메라마다 c.yt) 유튜브 라이브 */
+    /* 알펜시아(단일 r.yt) · 니세코·하쿠바(카메라마다 c.yt) 유튜브 라이브 */
     playIframe('https://www.youtube.com/embed/' + (c.yt || r.yt) +
       '?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3');
   } else if (r.muju){
