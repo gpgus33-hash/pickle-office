@@ -435,6 +435,7 @@ function esc(s){
  *   s,e  시작·끝 (HH:MM). 끝이 시작보다 이르면 자정을 넘긴 시간대입니다.
  *   text 시간 대신 적는 문구 (예: '미운영')
  *   days 이 요일(0=일 ~ 6=토)에만 운영
+ *   holiday 공휴일 당일에도 운영 (days와 함께 쓰면 주말·공휴일)
  *   eveHoliday 공휴일 전일에도 운영 (days와 함께 쓰면 금·토·공휴일 전일)
  *   sub  시간 옆에 붙는 짧은 조건 (예: '금·토')
  *   from / until  이 날부터 / 이 날까지만 운영
@@ -766,28 +767,28 @@ const RESORTS = [
     id:'muju', name:'무주덕유산리조트', region:'전북 무주',
     official:'https://www.mdysresort.com/guide/webcam_popup_jh.asp?cam_num=07',
     sched:[
-      {k:'새벽', s:'07:00', e:'09:00', from:'2026-12-25', why:'12/25~'},
+      {k:'새벽', s:'07:00', e:'09:00', from:'2026-12-25', until:'2027-02-09', days:[0,6], holiday:true, sub:'주말·공휴일', why:'12/25~2/9 · 주말·공휴일'},
       {k:'오전', s:'09:00', e:'12:00', from:'2026-12-23', why:'12/23~'},
       {k:'오후', s:'12:00', e:'16:00', from:'2026-12-22', why:'12/22~'},
       {k:'정설', s:'16:00', e:'18:00', from:'2026-12-22', why:'12/22~'},
       {k:'야간', s:'18:00', e:'22:00', from:'2026-12-22', why:'12/22~'},
-      {k:'자정', s:'22:00', e:'24:00', from:'2026-12-24', why:'12/24~'}
+      {k:'자정', s:'22:00', e:'24:00', from:'2026-12-24', until:'2027-02-14', days:[0,5,6], eveHoliday:true, sub:'금·토·일·공휴일 전일', why:'12/24~2/14 · 금·토·일·공휴일 전일'}
     ],
     closed:{from:'2026-12-06', until:'2026-12-21', why:'기상 악화로 12/6~12/21 스키장 임시 휴장 · 12/22(화) 12:00 운영 재개 (12/21 공지).'},
-    todayNote:'12/23 확인 · 오전·오후·야간 운영 중 (스피츠하단·커넥션) · 오전 09:00~12:00 추가 운영 · 리프트 에코·쌍쌍',
+    todayNote:'12/23 확인 · 오전·오후·야간 운영 중 (스피츠하단·커넥션) · 오전 09:00~12:00 추가 운영 · 리프트 에코·쌍쌍 · 12/24~ 자정(22:00~24:00)·12/25~ 새벽(07:00~09:00, 주말·공휴일) 스키 운영 (12/23 공지)',
     noteOn:{'2026-12-22':'12/22(화) 12:00 운영 재개 · 오후 12:00~16:00 · 야간 18:00~22:00 (스피츠하단·커넥션 / 리프트 에코·쌍쌍) · 재개일 한정 리프트 회원 30,000원·일반 35,000원 / 장비렌탈 회원 10,000원·일반 15,000원',
-            '2026-12-23':'12/23(수) 오전 09:00~12:00 추가 운영 · 오후 12:00~16:00 · 야간 18:00~22:00 (스피츠하단·커넥션 / 리프트 에코·쌍쌍) · 오늘부터 정상요금'},
+            '2026-12-23':'12/23(수) 오전 09:00~12:00 추가 운영 · 오후 12:00~16:00 · 야간 18:00~22:00 (스피츠하단·커넥션 / 리프트 에코·쌍쌍) · 오늘부터 정상요금 · 12/24~ 자정(22:00~24:00)·12/25~ 새벽(07:00~09:00, 주말·공휴일) 스키 운영 (12/23 공지)'},
     slopesAsOf:'12/23',
     slopes:[['스피츠하단','초급'],['커넥션','중급']],
-    hoursNote:'12/21 공지: 12/6~12/21 임시 휴장 후 12/22(화) 12:00 운영 재개 · 슬로프 정설시간 16:00~18:00\n12/23 공식 슬로프 현황: 스피츠하단(초급)·커넥션(중급) 오전·오후·야간 OPEN / 리프트 쌍쌍·에코 오전·오후·야간\n12/23 오전·오후·야간, 12/24 자정 추가, 12/25~ 새벽 추가 (공식 오픈일정 12/21 확인)\n재개일 12/22 하루 특가: 리프트 회원 30,000원·일반 35,000원 / 장비렌탈 회원 10,000원·일반 15,000원 (12/23부터 정상요금)',
+    hoursNote:'12/21 공지: 12/6~12/21 임시 휴장 후 12/22(화) 12:00 운영 재개 · 슬로프 정설시간 16:00~18:00\n12/23 공식 슬로프 현황: 스피츠하단(초급)·커넥션(중급) 오전·오후·야간 OPEN / 리프트 쌍쌍·에코 오전·오후·야간\n12/23 공지(2601) 새벽/자정스키: 자정 22:00~24:00 — 2026-12-24~2027-02-14 (금·토·일·공휴일 전일) / 새벽 07:00~09:00 — 2026-12-25~2027-02-09 (주말·공휴일) · 기상·현장 상황에 따라 슬로프 운영 계획 변경될 수 있음\n재개일 12/22 하루 특가: 리프트 회원 30,000원·일반 35,000원 / 장비렌탈 회원 10,000원·일반 15,000원 (12/23부터 정상요금)',
     hoursSrc:'https://www.mdysresort.com/convert_main_slope_221207.asp',
     noticeAll:'https://www.mdysresort.com/guide/notice_list.asp',
     notices:[
+      ['새벽/자정스키 운영안내','2026-12-23','https://www.mdysresort.com/guide/notice_con.asp?idx=2601&iPage=1&keyfield=&key='],
       ['스키장 운영 재개안내','2026-12-21','https://www.mdysresort.com/guide/notice_con.asp?idx=2600&iPage=1&keyfield=&key='],
       ['스키장 휴장 안내','2026-12-06','https://www.mdysresort.com/guide/notice_con.asp?idx=2595&iPage=1&keyfield=&key='],
       ['헬멧 착용 의무화 안내','2026-12-04','https://www.mdysresort.com/guide/notice_con.asp?idx=2594&iPage=1&keyfield=&key='],
-      ['야간 휴장 안내','2026-12-03','https://www.mdysresort.com/guide/notice_con.asp?idx=2593&iPage=1&keyfield=&key='],
-      ['26/27시즌 레이싱 스쿨 안내','2026-12-02','https://www.mdysresort.com/guide/notice_con.asp?idx=2592&iPage=1&keyfield=&key=']
+      ['야간 휴장 안내','2026-12-03','https://www.mdysresort.com/guide/notice_con.asp?idx=2593&iPage=1&keyfield=&key=']
     ],
     muju:true,
     cams:[
@@ -956,7 +957,7 @@ const WD = ['일','월','화','수','목','금','토'];
 /* 시간대 → 색 키 */
 const BK = {'주간':'day','정설':'groom','야간':'night','심야':'deep','자정':'deep','백야':'deep','새벽':'day'};
 
-/* 2026-27 시즌 공휴일 — 오투 '공휴일 전일' 야간 판정에만 사용 */
+/* 2026-27 시즌 공휴일 — 오투·무주 공휴일(당일·전일) 운영 판정에 사용 */
 const HOLIDAYS = new Set([
   '2026-12-25',
   '2027-01-01',
@@ -1030,9 +1031,13 @@ function blockOn(r, b, d){
   if (b.ex && b.ex.indexOf(d.ymd) >= 0) return false;
   if (b.days){
     if (b.days.indexOf(d.dow) >= 0) return true;
+    if (b.holiday && HOLIDAYS.has(d.ymd)) return true;
     return !!(b.eveHoliday && HOLIDAYS.has(addDays(d.ymd, 1)));
   }
-  if (b.eveHoliday && !HOLIDAYS.has(addDays(d.ymd, 1))) return false;
+  if (b.holiday || b.eveHoliday){
+    if (b.holiday && HOLIDAYS.has(d.ymd)) return true;
+    return !!(b.eveHoliday && HOLIDAYS.has(addDays(d.ymd, 1)));
+  }
   return true;
 }
 
