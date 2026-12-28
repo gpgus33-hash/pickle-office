@@ -42,21 +42,13 @@
   }
   .wrap{max-width:920px;margin:0 auto;padding:0 20px}
 
-  /* 최상단 대가성 표기 (쿠팡 파트너스) — 제목보다 위, 본문보다 크고 눈에 띄는 웜 레드 */
-  .adiscl{display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;padding:10px 12px;
-    background:#FDF0EA;border:1px solid #E8B7A3;border-radius:11px;
-    font-size:13.5px;font-weight:600;line-height:1.5;letter-spacing:-.01em;color:#8A2E1A;
-    word-break:keep-all;text-wrap:pretty}
-  .adiscl .tag{flex:0 0 auto;display:inline-block;background:#C4472D;color:#FFF;
-    font-size:11.5px;font-weight:700;line-height:1.55;letter-spacing:.02em;
-    border-radius:6px;padding:1px 7px;white-space:nowrap}
-  .adiscl .txt{flex:1 1 auto;min-width:0}
-  .adiscl + header{padding-top:22px}
-
   /* header */
   header{padding:44px 0 0}
   h1{margin:0;font-size:19px;font-weight:600;letter-spacing:-0.02em}
   header p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+  /* 대가성 표기 (쿠팡 파트너스) — header 부제 바로 아래, 순수 텍스트 1줄 슬림 · 차분한 웜 테라코타 */
+  header p.adiscl{margin:6px 0 0;padding:0;font-size:12.5px;font-weight:500;line-height:1.6;
+    letter-spacing:-.005em;color:#A64B34;word-break:keep-all;text-wrap:pretty}
   .preview{display:inline-block;margin:13px 0 0;font-size:11.5px;line-height:1.5;color:#6C5726;
     background:#F7EFDD;border:1px solid #EADFC6;border-radius:8px;padding:6px 10px}
   .preview[hidden]{display:none}
@@ -306,8 +298,7 @@
   }
   @media (max-width:560px){
     header{padding-top:34px}
-    .adiscl{margin:12px 0 0;padding:9px 11px;font-size:13px;gap:7px}
-    .adiscl + header{padding-top:16px}
+    header p.adiscl{font-size:12px;line-height:1.55}
     h1{font-size:18px}
     .topdeal{margin-top:14px}
     .topdeal .td{gap:8px;padding:5px 8px 5px 5px;border-radius:10px}
@@ -350,11 +341,10 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="adiscl" role="note" aria-label="광고 안내"><span class="tag">광고</span><span class="txt">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span></p>
-
   <header>
     <h1>히삼이의 스키장 실시간 CCTV</h1>
     <p>국내 12곳 + 일본 3곳 실시간 슬로프 영상 · 오늘 운영 여부 · 26/27 시즌 운영시간 · 정설시간</p>
+    <p class="adiscl" role="note">*이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     <p class="preview" id="preview" hidden></p>
   </header>
 
