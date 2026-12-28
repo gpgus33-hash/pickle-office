@@ -536,21 +536,25 @@ const RESORTS = [
       {k:'주간', s:'09:00', e:'17:00'},
       {k:'정설', s:'17:00', e:'18:30'},
       {k:'야간', s:'18:30', e:'23:00'},
-      {k:'심야', text:'미운영'}
+      {k:'심야', s:'23:00', e:'02:00', from:'2026-12-30', endOn:{'2026-12-31':'03:00'}, why:'12/30부터'}
     ],
- todayNote:'12/28 확인 · 운영 09:00~23:00 · 오픈 슬로프 1-1·1·2·뉴오렌지 · 리프트/렌탈 50% 할인',
+ todayNote:'12/28 확인 · 운영 09:00~23:00 (12/30부터 심야 포함 09:00~02:00) · 오픈 슬로프 1-1·1·2·뉴오렌지 · 리프트/렌탈 50% 할인 (12/29까지)',
+    noteOn:{
+            '2026-12-29':'12/29(화) · 운영 09:00~23:00 · 오픈 슬로프 1-1·1·2·뉴오렌지 · 리프트/렌탈 50% 할인 오늘까지 · 12/30(수) 09:00 5번 슬로프 추가 오픈·심야 운영 시작',
+            '2026-12-30':'12/30(수) · 운영 09:00~02:00 (심야 운영 시작) · 09:00 5번 슬로프(상급·최상급) 추가 오픈 · 주중 18:30 이후 야간·심야 리프트 35%·렌탈 30% 할인',
+            '2026-12-31':'12/31(목) · 운영 09:00~익일 03:00 · 자정(1/1 00:00) 새해 불꽃놀이 (5번 슬로프 및 광장) · 23:30~00:30 슬로프·리프트 이용 제한 (행사 후 정비 상황에 따라 재오픈 시간 변동) · 주중 야간·심야 리프트 35%·렌탈 30% 할인'},
  slopesAsOf:'12/28',
-    slopes:[['1-1','초급'],['1','초급'],['2','중급'],['뉴오렌지','중급']],
- hoursNote:'12/28 확인 · 오픈 슬로프 1-1(초급)·1(초급)·2(중급)·뉴오렌지(중급) · 리프트 썬키드·레몬·오렌지·뉴오렌지\n주간 09:00~17:00 · 정설 17:00~18:30 · 야간 18:30~23:00 · 심야 23:00~02:00 (미운영) · 리프트/렌탈 50% 할인',
+    slopes:[['1-1','초급'],['1','초급'],['2','중급'],['뉴오렌지','중급'],['5','상급','2026-12-30']],
+ hoursNote:'12/28 확인 · 오픈 슬로프 1-1(초급)·1(초급)·2(중급)·뉴오렌지(중급) · 리프트 썬키드·레몬·오렌지·뉴오렌지 · 12/30(수) 09:00 5번 슬로프(상급·최상급) 추가 오픈\n주간 09:00~17:00 · 정설 17:00~18:30(이용 불가) · 야간 18:30~23:00 · 심야 23:00~02:00 (12/30부터 추후 공지 시까지 · 주중·주말)\n12/31(목) 09:00~익일 03:00 · 자정(1/1 00:00) 새해 불꽃놀이 5번 슬로프 및 광장 · 23:30~00:30 슬로프·리프트 이용 제한\n할인 12/29(화)까지 리프트·렌탈 50% → 12/30부터 주중 18:30 이후 야간·심야 리프트 35%·렌탈 30% (주말 미적용)',
     hoursSrc:'https://www.jisanresort.co.kr/w/ski/slopes/schedule.asp',
     noticeAll:'https://www.jisanresort.co.kr/w/event/notice.asp?schGubun=ski',
     notices:[
+      ['새해맞이 불꽃놀이 연말행사 안내','2026-12-28','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=571'],
+      ['스키장 운영 및 할인 안내','2026-12-28','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=570'],
       ['26/27시즌 셔틀차량 운영 안내','2026-12-23','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=569'],
       ['26/27시즌 스키장 개장 안내','2026-12-21','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=567'],
       ['26/27시즌 개인보관함(락카) 판매 안내','2026-11-16','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=566'],
-      ['26/27 스키시즌권 온라인판매 안내','2026-11-10','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=565'],
-      ['26/27 얼리버드 리프트권 오픈 안내','2026-11-05','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=564'],
-      ['X6+ 시즌패스 증빙서류 발급 안내','2026-10-07','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=561']
+      ['26/27 스키시즌권 온라인판매 안내','2026-11-10','https://www.jisanresort.co.kr/w/event/board_view.asp?board_sw=notice&seq=565']
     ],
     embed:'https://ant.livecity.co.kr:5443/jisancam/play.html?id=',
     cams:[
