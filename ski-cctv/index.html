@@ -568,21 +568,23 @@ const RESORTS = [
     sched:[
       {k:'주간', s:'09:00', e:'16:30'},
       {k:'정설', s:'16:30', e:'18:30'},
-      {k:'야간', s:'18:30', e:'22:00'},
+      {k:'야간', s:'18:30', e:'22:00', endOn:{'2026-12-31':'23:00'}},
       {k:'심야', text:'미운영'}
     ],
   todayNote:'12/30 확인(공식 07:55 기준) · 주간·야간 운영 09:00~16:30 / 18:30~22:00 · 오픈 슬로프 5면 (D1·D+·B2·챌린지5·알파2) · B2 모글 09:00~16:00 / 18:30~21:00',
+    noteOn:{
+            '2026-12-31':'12/31(목) · 주간 09:00~16:30 / 야간 18:30~23:00 (특별 연장 · 알파·브라보·델타·패밀리 리프트) · 23:00부터 슬로프 출입 통제 · 00:00 카운트다운·불꽃쇼·횃불스키 · 오픈 슬로프 5면 (D1·D+·B2·챌린지5·알파2)'},
  slopesAsOf:'12/30',
     slopes:[['델타1','초급'],['델타+','초급'],['B2','중급'],['챌린지5','상급'],['알파2','초급']],
   hoursNote:'12/30 확인(공식 07:55 기준) · 오픈 슬로프 D1(초급)·D+(델타+)(초급)·B2(중급)·챌린지5(상급)·알파2(초급) · 리프트 델타·브라보·패밀리·뉴알파 09:00~16:30 / 18:30~22:00 · 챌린지 09:00~16:30 / 18:30~21:00\nB2 모글 09:00~16:00 / 18:30~21:00 · 눈썰매장 10:00~18:00 · 관광곤돌라 09:00~16:30 / 18:30~21:00 OPEN',
     hoursSrc:'https://www.wellihillipark.com/snowpark/ski-school/schedule/operation',
     noticeAll:'https://www.wellihillipark.com/home/customer/notice',
     notices:[
+      ['12월 31일 야간 특별 연장 운영 안내','2026-12-30','https://www.wellihillipark.com/home/customer/notice/detail?seq=950'],
       ['스노우파크 추가 오픈 안내','2026-12-26','https://www.wellihillipark.com/home/customer/notice/detail?seq=947'],
       ['잔여수량 시즌라커 현장 판매 안내','2026-12-23','https://www.wellihillipark.com/home/customer/notice/detail?seq=940'],
       ['리프트/장비렌탈 스마트예약 할인 안내','2026-12-21','https://www.wellihillipark.com/home/customer/notice/detail?seq=944'],
-      ['객실 할인 프로모션 & 패키지 안내','2026-12-18','https://www.wellihillipark.com/home/customer/notice'],
-      ['원데이 라커 판매 안내','2026-12-18','https://www.wellihillipark.com/home/customer/notice']
+      ['객실 할인 프로모션 & 패키지 안내','2026-12-18','https://www.wellihillipark.com/home/customer/notice']
     ],
     cams:[
       {n:'알파 슬로프',     u:'https://live.wellihillipark.com/wellihillipark/_definst_/cam02.stream/playlist.m3u8'},
