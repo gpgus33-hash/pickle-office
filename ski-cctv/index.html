@@ -71,26 +71,6 @@
     transition:background .15s,border-color .15s,color .15s}
   .topdeal .td:hover .td-go{background:var(--ink);border-color:var(--ink);color:#FFF}
 
-  /* 상단 슬림 1줄 DASH 배너 (쿠팡 파트너스 · 오늘의 자취 꿀템 테스트) — p.adiscl 바로 아래, 웜 미니멀 톤 유지 */
-  .dashdeal{margin-top:12px}
-  .dashdeal .dd{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);
-    border-radius:11px;padding:5px 10px 5px 5px;text-decoration:none;color:var(--ink);
-    transition:border-color .15s,background .15s}
-  .dashdeal .dd:hover{border-color:var(--line-2);background:#FCFBF9}
-  .dashdeal .dd-thumb{flex:0 0 auto;width:44px;height:44px;border-radius:9px;overflow:hidden;background:#FFF;
-    border:1px solid var(--line)}
-  .dashdeal .dd-thumb img{display:block;width:100%;height:100%;object-fit:cover}
-  .dashdeal .dd-txt{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 8px;min-width:0;flex:1 1 auto}
-  .dashdeal .dd-k{flex:0 0 auto;font-size:10.5px;font-weight:600;line-height:1.5;color:#A64B34;
-    background:#FBF0EC;border:1px solid #F1DDD6;border-radius:6px;padding:1px 6px;white-space:nowrap}
-  .dashdeal .dd-n{font-size:12.5px;font-weight:600;color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
-  .dashdeal .dd-d{font-size:11px;color:var(--muted);white-space:nowrap}
-  .dashdeal .dd-go{flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--ink);background:var(--soft);
-    border:1px solid var(--line);border-radius:8px;padding:5px 9px;white-space:nowrap;
-    transition:background .15s,border-color .15s,color .15s}
-  .dashdeal .dd:hover .dd-go{background:var(--ink);border-color:var(--ink);color:#FFF}
-  .dashdeal + .topdeal{margin-top:8px}
-
   /* resort selector: every resort visible, no horizontal scroll */
   .resorts{margin-top:24px}
   .resorts .rgrid{
@@ -328,15 +308,6 @@
     .topdeal .td-n{font-size:12px}
     .topdeal .td-d{display:none}
     .topdeal .td-go{font-size:11px;padding:5px 8px;border-radius:7px}
-    .dashdeal{margin-top:10px}
-    .dashdeal .dd{gap:8px;padding:5px 8px 5px 5px;border-radius:10px}
-    .dashdeal .dd-thumb{width:42px;height:42px;border-radius:8px}
-    .dashdeal .dd-txt{flex-direction:column;align-items:flex-start;gap:0}
-    .dashdeal .dd-k{font-size:9.5px;line-height:1.5;padding:0 5px}
-    .dashdeal .dd-n{font-size:12px;line-height:1.4}
-    .dashdeal .dd-d{font-size:10.5px;line-height:1.4}
-    .dashdeal .dd-go{font-size:11px;padding:5px 8px;border-radius:7px}
-    .dashdeal + .topdeal{margin-top:7px}
     .resorts{margin-top:20px}
     .resorts .rgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
     .resorts .rsep{margin-top:12px}
@@ -376,14 +347,6 @@
     <p class="adiscl" role="note">*쿠팡 파트너스 활동으로 일정액의 수수료를 제공받습니다.</p>
     <p class="preview" id="preview" hidden></p>
   </header>
-
-  <aside class="dashdeal" aria-label="오늘의 자취 꿀템 추천 상품">
-    <a class="dd" href="https://link.coupang.com/a/jTfLgsjaUe" target="_blank" rel="noopener noreferrer sponsored" onclick="if(window.gtag)gtag('event','promo_click',{item:'dash_waterpop'})">
-      <span class="dd-thumb"><img src="images/dash-waterpop.jpg" alt="DASH 워터팝 물때 클리너 750ml" width="44" height="44" loading="lazy" decoding="async"></span>
-      <span class="dd-txt"><span class="dd-k">오늘의 자취 꿀템</span><span class="dd-n">한 달 1만 명 구매 1위 · 물때 클리너</span><span class="dd-d">DASH 워터팝 750ml · 9,580원 무료배송</span></span>
-      <span class="dd-go">보기 →</span>
-    </a>
-  </aside>
 
   <aside class="topdeal" aria-label="쿠팡 파트너스 추천 상품">
     <a class="td" href="https://link.coupang.com/a/jKfuIbLT6y" target="_blank" rel="noopener noreferrer">
