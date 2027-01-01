@@ -668,14 +668,16 @@ const RESORTS = [
     slopes:[['스패로우','초급'],['펭귄','초급'],['파노라마','중급'],['호크','중급'],['챔피언','상급'],['환타지','상급']],
     slopesNight:[['스패로우','초급'],['펭귄','초급'],['파노라마','중급'],['호크','중급'],['챔피언','상급'],['환타지','상급']],
   hoursNote:'1/1 확인 · 오픈 슬로프 6면 (스패로우·펭귄·파노라마·호크·챔피언·환타지) · 주간 09:00~16:00 · 정설 16:00~18:00 · 야간 18:00~22:00 (파노라마·챔피언·환타지 15:50 / 21:50 마감 · 스패로우 슬로프 야간 18:00~22:00 · 펭귄·호크 슬로프 야간 18:00~24:00)\n리프트 펭귄·스패로우·호크 09:00~16:00 / 18:00~24:00 (금요일 심야 22:00~23:40 포함) · 이글·콘돌 09:00~15:50 / 18:00~21:50 · 곤돌라 09:00~15:40 / 18:00~21:40',
+    noteOn:{
+            '2027-01-02':'1/2(토) 예정이던 불새존(슬로프스타일·키위) 오픈이 추가 안전 점검으로 일정 조정 가능 — 확정 시 홈페이지·SNS 안내 (공지 14522)'},
     hoursSrc:'https://phoenixhnr.co.kr/page/customer/notice/14515',
     noticeAll:'https://phoenixhnr.co.kr/page/customer/notice',
     notices:[
+      ['26/27 휘닉스 스노우 파크 불새존 오픈 일정 변경 안내','2027-01-01','https://phoenixhnr.co.kr/page/customer/notice/14522'],
       ['[스노우파크] 12월25일(금) 곤돌라 미운영 안내(강풍)','2026-12-25','https://phoenixhnr.co.kr/page/customer/notice/14521'],
       ['휘닉스 스노우파크 슬로프/리프트 운영 변경 안내(12/5~12/10)','2026-12-05','https://phoenixhnr.co.kr/page/customer/notice/14516'],
       ['26/27 휘닉스 스노우 파크 운영 시간 및 슬로프/리프트 운영 안내','2026-11-26','https://phoenixhnr.co.kr/page/customer/notice/14515'],
-      ['26/27 시즌 패스 락카 상세 배치도 안내','2026-11-16','https://phoenixhnr.co.kr/page/customer/notice/14513'],
-      ['휘닉스 스노우 파크 26/27 시즌 오픈일 안내','2026-11-13','https://phoenixhnr.co.kr/page/customer/notice/14512']
+      ['26/27 시즌 패스 락카 상세 배치도 안내','2026-11-16','https://phoenixhnr.co.kr/page/customer/notice/14513']
     ],
     cams:[
       {n:'베이스',            u:'https://streaming.phoenixhnr.co.kr/hls/bc_02_01.m3u8'},
@@ -867,12 +869,12 @@ const RESORTS = [
       {k:'야간', s:'16:30', e:'19:30', until:'2027-03-22'},
       {k:'심야', text:'미운영'}
     ],
-  todayNote:'1/1 13:10 확인 · 리프트 20/27기 운행 (운행 18기 + 감속 2기: Hanazono 3·Jumbo Quad #1 · 일시 운휴 3기: Annupuri Gondola·Jumbo Pair #3·Niseko Gondola · 운휴 4기: Ace Pair #4·King Single #4·Jumbo Pair #4·Wonderland Chair) · 적설 베이스 100~130cm / 정상 170~275cm · 24시간 신설 0~15cm',
+  todayNote:'1/1 18:45 확인 · 리프트 6/27기 운행 (운행 5기: Ace Family Quad·King Holiday Pair·Dream Quad #1·Community Chair·Banzai Chair + 감속 1기: Hanazono Symphony Gondola · 일시 운휴 5기: Ace Gondola·King Gondola·Jumbo Quad #1·Upper Village Gondola·Village Express · 주간 마감 12기 · 운휴 4기: Ace Pair #4·King Single #4·Jumbo Pair #4·Wonderland Chair) · 적설 베이스 100~130cm / 정상 170~275cm · 24시간 신설 0~15cm',
  slopesAsOf:'1/1',
-  slopeSummary:'1/1 13:10 리프트 20 / 27기 운행 (운행 18기 + 감속 2기: Hanazono 3·Jumbo Quad #1 · 일시 운휴 3기: Annupuri Gondola·Jumbo Pair #3·Niseko Gondola · 운휴 4기: Ace Pair #4·King Single #4·Jumbo Pair #4·Wonderland Chair) · 코스 하나조노 전체 오픈 · 빌리지 대부분 오픈 · 그랜드 히라후 부분 오픈',
+  slopeSummary:'1/1 18:45 리프트 6 / 27기 운행 (운행 5기 + 감속 1기: Hanazono Symphony Gondola · 일시 운휴 5기: Ace Gondola·King Gondola·Jumbo Quad #1·Upper Village Gondola·Village Express · 주간 마감 12기 · 운휴 4기: Ace Pair #4·King Single #4·Jumbo Pair #4·Wonderland Chair) · 코스 하나조노 전체 오픈 · 빌리지 대부분 오픈 · 그랜드 히라후 부분 오픈',
   slopeSummaryNote:'적설 베이스 100~130cm · 정상 170~275cm · 24시간 신설 0~15cm',
     slopeLink:'https://www.niseko.ne.jp/en/niseko-lift-status/',
-  hoursNote:'1/1 13:10 확인 · 주간 08:30~ (리프트별 주간 마감 14:45~16:15 · 야간 운행 리프트는 19:00~23:00 마감)\n리프트 20/27기 운행 — 운행 18기 · 감속 2기 (Hanazono 3 08:40~15:15 · Jumbo Quad #1 08:30~19:30) · 일시 운휴 3기 (Annupuri Gondola·Jumbo Pair #3·Niseko Gondola) · 운휴 4기 (Ace Pair #4·King Single #4·Jumbo Pair #4·Wonderland Chair) · 하나조노 심포니 곤돌라 ~20:00 · 점보 쿼드 #1 ~19:30 · Ace Gondola·King Gondola·Ace Family Quad·King Holiday Pair·Upper Village Gondola·Community Chair ~19:00',
+  hoursNote:'1/1 18:45 확인 · 주간 08:30~ (리프트별 주간 마감 14:45~16:15 · 야간 운행 리프트는 19:00~20:00 마감)\n리프트 6/27기 운행 — 운행 5기 (Ace Family Quad·King Holiday Pair·Community Chair·Banzai Chair 08:30~19:00 · Dream Quad #1 09:00~19:30) · 감속 1기 (Hanazono Symphony Gondola 08:30~20:00) · 일시 운휴 5기 (Ace Gondola·King Gondola·Upper Village Gondola·Village Express ~19:00 · Jumbo Quad #1 08:30~16:30) · 주간 마감 12기 · 운휴 4기 (Ace Pair #4·King Single #4·Jumbo Pair #4·Wonderland Chair)',
     hoursSrc:'https://www.niseko.ne.jp/en/niseko-lift-status/',
     noticeAll:'https://www.niseko.ne.jp/en/news/',
     notices:[],
@@ -895,12 +897,12 @@ const RESORTS = [
       {k:'야간', s:'16:30', e:'19:45', why:'웨스트 Mt.'},
       {k:'심야', text:'미운영'}
     ],
-  todayNote:'1/1 09:23 확인 · 오픈 코스 44/50면(일부 규제 1면: 이스트티니下部) · 리프트 15/18기 운행 중 (운휴 3기: 羊蹄ゴンドラ·アクロス第1ペア·イゾラ第5ペア) · 적설 웨스트 55cm·이스트 60cm·이조라 65cm (24시간 +10~15cm, 07:40 기준)',
+  todayNote:'1/1 16:54 확인 · 오픈 코스 44/50면(일부 규제 1면: 이스트티니下部) · 리프트 2/18기 운행 중 (웨스트 제1·제2 쿼드 09:00~19:45 · 16기 영업 종료 · 운휴 3기: 羊蹄ゴンドラ·アクロス第1ペア·イゾラ第5ペア) · 적설 웨스트 55cm·이스트 60cm·이조라 65cm (24시간 +10~15cm, 07:40 기준)',
  slopesAsOf:'1/1',
-     slopeSummary:'오픈 코스 44 / 50면 (일부 규제 1면: 이스트티니下部) · 리프트 15 / 18기 운행 중 (웨스트 제1·제2 쿼드 09:00~19:45 · 운휴 3기: 羊蹄ゴンドラ·アクロス第1ペア·イゾラ第5ペア)',
+     slopeSummary:'오픈 코스 44 / 50면 (일부 규제 1면: 이스트티니下部) · 리프트 2 / 18기 운행 중 (웨스트 제1·제2 쿼드 09:00~19:45 · 16기 영업 종료 · 운휴 3기: 羊蹄ゴンドラ·アクロス第1ペア·イゾラ第5ペア)',
   slopeSummaryNote:'적설 웨스트 55cm · 이스트 60cm · 이조라 65cm (24시간 +10~15cm) · 나이트(웨스트 Mt.) ~19:45',
     slopeLink:'https://rusutsu.com/ko/lift-and-trail-status/',
-  hoursNote:'1/1 09:23 확인 · 주간 08:50~16:30 · 나이트(웨스트 Mt.) 16:30~19:45 · 이조라 09:15~15:30\n오픈 코스 44/50면 (일부 규제 1면: 이스트티니下部) · 리프트 15/18기 운행 중 (운휴 3기: 羊蹄ゴンドラ·アクロス第1ペア·イゾラ第5ペア)',
+  hoursNote:'1/1 16:54 확인 · 주간 08:50~16:30 · 나이트(웨스트 Mt.) 16:30~19:45 · 이조라 09:15~15:30\n오픈 코스 44/50면 (일부 규제 1면: 이스트티니下部) · 리프트 2/18기 운행 중 (웨스트 제1·제2 쿼드 09:00~19:45 · 16기 영업 종료)',
     hoursSrc:'https://rusutsu.com/ko/lift-and-trail-status/',
     noticeAll:'https://rusutsu.com/ko/news-and-topics/',
     notices:[],
@@ -922,15 +924,19 @@ const RESORTS = [
       {k:'야간', text:'미운영'},
       {k:'심야', text:'미운영'}
     ],
-  todayNote:'1/1 확인 · 10:50 강풍으로 상부 구역 리프트·곤돌라 아담 일시 운휴 중(공지 40366) · 07:15 선라이즈 오픈 · 리젠 쿼드 리프트 운휴 지속 · 오픈 코스 우사기다이라·파노라마(전망)·쿠로비시·파노라마 슬로프·스카이라인 기타오네·리젠 슬라롬·퍼블릭·센트럴·시라카바(일부)·올림픽 II·사카 슬로프 + 우사기다이라 버니존 · 리프트 곤돌라 7:15~16:00 · 나카야마 3 7:15~16:15 · 국제 1·사카고원 쿼드 7:15~15:30 · 사카 2·3 7:15~16:15 · 파노라마·국제 3 7:30~15:30 · 스카이라인 2 7:35~15:10 · 알펜·쿠로비시 2·3·우사기다이라 7:45~15:20 · 버니존 9:00~15:00 · 그라트 8:00~14:30(슬로프 미운영) · 셔틀버스 E-1·E-2·E-3 정규 노선·정류장 복귀(공지 40505) · 적설 쿠로비시 200cm(12/31 12:44)·우사기다이라 153cm(1/1 06:51)·곤돌라 65cm(1/1 07:11) · 신설 0cm',
+  todayNote:'1/1 확인 · 07:15 선라이즈 오픈 · 리젠 쿼드 리프트 운휴 지속 · 오픈 코스 우사기다이라·파노라마(전망)·쿠로비시·파노라마 슬로프·스카이라인 기타오네·리젠 슬라롬·퍼블릭·센트럴·시라카바(일부)·올림픽 II·사카 슬로프 + 우사기다이라 버니존 · 리프트 곤돌라 7:15~16:00 · 나카야마 3 7:15~16:15 · 국제 1·사카고원 쿼드 7:15~15:30 · 사카 2·3 7:15~16:15 · 파노라마·국제 3 7:30~15:30 · 스카이라인 2 7:35~15:10 · 알펜·쿠로비시 2·3·우사기다이라 7:45~15:20 · 버니존 9:00~15:00 · 그라트 8:00~14:30(슬로프 미운영) · 셔틀버스 E-1·E-2·E-3 정규 노선·정류장 복귀 · 적설 쿠로비시 200cm(12/31 12:44)·우사기다이라 153cm(1/1 06:51)·곤돌라 70cm(1/1 12:48) · 신설 0cm',
  slopesAsOf:'12/31',
      slopeSummary:'오픈 코스 우사기다이라·쿠로비시·파노라마·스카이라인·라이젠 슬라롬·퍼블릭 코스 + 우사기다이라 버니존 · 07:15 선라이즈 오픈 · 리젠 쿼드 리프트 운휴(기계 고장)',
-  slopeSummaryNote:'적설 쿠로비시 200cm(12/31 12:44) · 우사기다이라 153cm(1/1 06:51) · 곤돌라 65cm(1/1 07:11) · 신설 0cm',
+  slopeSummaryNote:'적설 쿠로비시 200cm(12/31 12:44) · 우사기다이라 153cm(1/1 06:51) · 곤돌라 70cm(1/1 12:48) · 신설 0cm',
     slopeLink:'https://www.happo-one.jp/en/gelande/condition/',
-  hoursNote:'1/1 확인 · 10:50 강풍으로 상부 구역 리프트·곤돌라 아담 일시 운휴 중(공지 40366) · 07:15 선라이즈 오픈 (곤돌라·나카야마 3·국제 1·사카고원 쿼드 7:15 · 파노라마·국제 3 7:30 · 스카이라인 2 7:35 · 알펜·쿠로비시 2·3·우사기다이라 7:45 · 그라트 8:00)\n리젠 쿼드 리프트 운휴 · 곤돌라 7:15~16:00 · 나카야마 3 7:15~16:15 · 국제 1·사카고원 쿼드 7:15~15:30 · 사카 2·3 7:15~16:15 · 파노라마·국제 3 7:30~15:30 · 스카이라인 2 7:35~15:10 · 알펜·쿠로비시 2·3·우사기다이라 7:45~15:20 · 버니존 9:00~15:00 · 그라트 8:00~14:30(슬로프 미운영)',
+  hoursNote:'1/1 확인 · 07:15 선라이즈 오픈 (곤돌라·나카야마 3·국제 1·사카고원 쿼드 7:15 · 파노라마·국제 3 7:30 · 스카이라인 2 7:35 · 알펜·쿠로비시 2·3·우사기다이라 7:45 · 그라트 8:00)\n리젠 쿼드 리프트 운휴 · 곤돌라 7:15~16:00 · 나카야마 3 7:15~16:15 · 국제 1·사카고원 쿼드 7:15~15:30 · 사카 2·3 7:15~16:15 · 파노라마·국제 3 7:30~15:30 · 스카이라인 2 7:35~15:10 · 알펜·쿠로비시 2·3·우사기다이라 7:45~15:20 · 버니존 9:00~15:00 · 그라트 8:00~14:30(슬로프 미운영)',
+    noteOn:{
+            '2027-01-02':'1/2(토) 영업정보(공지 40501·영문 40505) · 07:15 선라이즈 오픈 · 리젠 쿼드 리프트 운휴 지속 · 오픈 코스·리프트 오늘과 동일 · 버니존 9:00~15:00 · 셔틀버스 E-1·E-2·E-3 정규 운행'},
     hoursSrc:'https://www.happo-one.jp/en/gelande/lift/',
     noticeAll:'https://www.happo-one.jp/en/info/',
-    notices:[],
+    notices:[
+      ['1/2(토)~ 스키장 영업정보 (Ski Resort Operating Information from Saturday, January 2)','2027-01-01','https://www.happo-one.jp/en/news/40505/']
+    ],
     /* 공식 라이브 카메라 페이지의 유튜브 라이브 임베드 5개 — 라벨·표고는 공식 페이지 표기 그대로 (나키야마 캠은 공식 페이지에 비어 있어 제외) */
     cams:[
       {n:'알펜 쿼드 (1,678m)',      yt:'21HCv58C99o'}, /* Alpen Quad — 白馬八方尾根 ライブカメラ */
